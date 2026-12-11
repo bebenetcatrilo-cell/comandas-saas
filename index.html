@@ -865,7 +865,7 @@ function aplicarColorMarca(color){
 }
 let roundAdds = {};              // productos agregados en esta ronda (para la comanda de cocina)
 let appConfig = { auto_comanda: true, consumo_pin: '' };  // opciones del sistema (tabla config)
-const APP_BUILD = "v25";  // 2026-12-11 (nota: estacion imprime directo cuenta/cobro)
+const APP_BUILD = "v26";  // 2026-12-11 (nota: .bat usa chrome normal + taskkill)
 
 /* ===================================================================
    Init
@@ -978,16 +978,18 @@ function generarBat(){
   const L=[
     '@echo off',
     'title Comandas - Estacion de impresion',
-    'rem Abre el sistema en modo impresion silenciosa (sin cartel).',
-    'rem Requisito: poner la impresora como PREDETERMINADA en Windows.',
+    'rem Cierra Chrome y lo reabre en modo impresion silenciosa (sin cartel),',
+    'rem con tu sesion normal (no pide login de nuevo).',
+    'rem Requisito: poner la impresora termica como PREDETERMINADA en Windows.',
+    'taskkill /IM chrome.exe /F >nul 2>&1',
+    'timeout /t 1 /nobreak >nul',
     'set "URL=https://comandas.bbnetsystem.com"',
-    'set "PROFILE=%LOCALAPPDATA%\\ComandasImpresion"',
     'set "CHROME="',
     'if exist "%ProgramFiles%\\Google\\Chrome\\Application\\chrome.exe" set "CHROME=%ProgramFiles%\\Google\\Chrome\\Application\\chrome.exe"',
     'if exist "%ProgramFiles(x86)%\\Google\\Chrome\\Application\\chrome.exe" set "CHROME=%ProgramFiles(x86)%\\Google\\Chrome\\Application\\chrome.exe"',
     'if exist "%LocalAppData%\\Google\\Chrome\\Application\\chrome.exe" set "CHROME=%LocalAppData%\\Google\\Chrome\\Application\\chrome.exe"',
     'if "%CHROME%"=="" ( echo No se encontro Google Chrome. Instalalo o abri el sistema desde Chrome. & pause & exit /b )',
-    'start "" "%CHROME%" --kiosk-printing --user-data-dir="%PROFILE%" --new-window "%URL%"',
+    'start "" "%CHROME%" --kiosk-printing --new-window "%URL%"',
     'exit /b'
   ];
   const blob=new Blob([L.join('\r\n')], {type:'application/octet-stream'});
