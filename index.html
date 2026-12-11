@@ -43,7 +43,7 @@
   body.tema-wikend .rep-filters input,
   body.tema-wikend .rep-find input,
   body.tema-wikend .pay-opt{ background:#2A2A33; border:1px solid #3E3E4A; }
-  body.tema-wikend .login-logo{ width:210px; filter:drop-shadow(0 0 26px rgba(255,107,37,.45)); }
+  body.tema-wikend .login-logo{ max-width:60%; filter:drop-shadow(0 0 22px rgba(255,255,255,.18)); }
   body.tema-wikend #login{ background:radial-gradient(60% 42% at 50% 30%, rgba(255,107,37,.16), transparent 70%); }
   body.tema-wikend .btn-gold{ box-shadow:0 2px 10px rgba(0,0,0,.25), 0 0 16px rgba(255,255,255,.14); }
   body.tema-wikend .seg button.active{ box-shadow:0 0 12px rgba(255,255,255,.12); }
@@ -77,7 +77,7 @@
   #login{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:32px 20px; gap:6px;}
   .logo{font-family:"Caveat",cursive; font-size:46px; line-height:1; color:var(--gold-deep);}
   .logo small{display:block; font-family:"Fraunces",serif; font-size:13px; letter-spacing:.28em; text-transform:uppercase; color:var(--ink-soft); margin-top:6px;}
-  .login-logo{width:150px; max-width:52%; height:auto; margin-bottom:2px;}
+  .login-logo{width:auto; max-width:60%; max-height:110px; height:auto; margin-bottom:2px; object-fit:contain;}
   .login-appname{font-family:"Fraunces",serif; font-size:15px; font-weight:600; letter-spacing:.14em; text-transform:uppercase; color:var(--gold); margin:2px 0 4px;}
   .login-title{font-family:"Fraunces",serif; font-size:24px; font-weight:700; color:var(--ink); margin-top:10px;}
   .login-sub{color:var(--ink-soft); font-size:14px; margin:4px 0 6px;}
@@ -357,6 +357,8 @@
   .sb-foot{padding:6px 12px 10px; border-top:1px solid rgba(255,255,255,.1);}
   .sb-user{font-size:12.5px; color:rgba(245,238,225,.7); padding:4px 14px 5px;}
   .sb-user small{display:block; color:rgba(245,238,225,.45); font-size:11px; text-transform:uppercase; letter-spacing:.05em;}
+  .desk-tools{display:none; align-items:center; gap:6px;}
+  @media (min-width:900px){ .desk-tools{display:flex;} .sb-item.mob-only{display:none;} }
   #sideOverlay{position:fixed; inset:0; background:rgba(45,24,16,.5); opacity:0; pointer-events:none; transition:.25s; z-index:55;}
   #sideOverlay.open{opacity:1; pointer-events:auto;}
   .menu-btn{font-size:20px;}
@@ -465,7 +467,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
 <aside id="sidebar">
-  <div class="sb-brand" style="text-align:center; padding:18px 20px 10px;"><img id="sbLogo" class="hidden" alt="" style="width:120px; max-width:70%;"><div id="sbName" style="font-weight:800; font-size:18px; color:var(--gold);"></div></div>
+  <div class="sb-brand" style="text-align:center; padding:12px 16px 8px;"><img id="sbLogo" class="hidden" alt="" style="width:auto; max-width:150px; max-height:46px; display:block; margin:0 auto;"><div id="sbName" style="font-weight:800; font-size:17px; color:var(--gold);"></div></div>
   <nav class="sb-nav" id="sbNav"></nav>
   <div class="sb-foot" id="sbFoot"></div>
 </aside>
@@ -602,6 +604,10 @@
       <button class="icon-btn menu-btn" onclick="openSidebar()" title="Menú">☰</button>
       <div class="brand" id="topBrand">Comandas</div>
       <div class="spacer"></div>
+      <div class="desk-tools">
+        <button class="icon-btn" onclick="toggleTema()" title="Día / noche">🌗</button>
+        <button class="icon-btn" onclick="toggleFullscreen()" title="Pantalla completa">⛶</button>
+      </div>
     </div>
 
     <div class="controls">
@@ -823,7 +829,7 @@ function aplicarColorMarca(color){
 }
 let roundAdds = {};              // productos agregados en esta ronda (para la comanda de cocina)
 let appConfig = { auto_comanda: true, consumo_pin: '' };  // opciones del sistema (tabla config)
-const APP_BUILD = "2026-12-11 · SaaS v13 (opciones pantalla + menu compacto)";    // sello de versión (para chequear caché)
+const APP_BUILD = "v14";  // 2026-12-11 (nota interna: opciones pantalla, menu compacto, fix logo)    // sello de versión (para chequear caché)
 
 /* ===================================================================
    Init
@@ -905,7 +911,7 @@ function aplicarMarca(){
     const el=document.getElementById(id); if(!el) return;
     if(logo){ el.src=logo; el.classList.remove('hidden'); } else { el.classList.add('hidden'); }
   });
-  const bn=document.getElementById('brandName'); if(bn){ if(logo) bn.classList.add('hidden'); else bn.classList.remove('hidden'); }
+  ['brandName','sbName'].forEach(id=>{ const el=document.getElementById(id); if(el) el.classList.toggle('hidden', !!logo); });
   if(CLIENTE && CLIENTE.color){ aplicarColorMarca(CLIENTE.color); }
   aplicarTema();
 }
@@ -1224,8 +1230,8 @@ function renderSidebar(){
     `<button class="sb-item" data-k="${x.k}" onclick="navTo('${x.k}')"><span class="sb-ico">${x.i}</span>${x.t}</button>`).join('');
   document.getElementById('sbFoot').innerHTML =
     `<div class="sb-user">${esc(currentUser.nombre)}<small>${sa?'Superadmin':'Mozo'}</small></div>
-     <button class="sb-item" onclick="toggleTema()"><span class="sb-ico">🌗</span><span id="temaBtnLbl">Modo día</span></button>
-     <button class="sb-item" onclick="toggleFullscreen()"><span class="sb-ico">⛶</span>Pantalla completa</button>
+     <button class="sb-item mob-only" onclick="toggleTema()"><span class="sb-ico">🌗</span><span id="temaBtnLbl">Modo día</span></button>
+     <button class="sb-item mob-only" onclick="toggleFullscreen()"><span class="sb-ico">⛶</span>Pantalla completa</button>
      <button class="sb-item" onclick="logout()"><span class="sb-ico">⎋</span>Cerrar sesión</button>
      <div class="sb-user" style="opacity:.7; font-size:11px;">Versión ${APP_BUILD}</div>`;
   aplicarTema();
