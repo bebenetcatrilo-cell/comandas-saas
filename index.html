@@ -385,6 +385,12 @@
   .kds-card{background:#1B1B22; border:2px solid #2C2C36; border-radius:16px; padding:14px; display:flex; flex-direction:column; gap:12px; min-height:120px;}
   .kds-card.aviso{border-color:#FF6B25;}
   .kds-card.urgente{border-color:#e0613f; box-shadow:0 0 0 3px rgba(224,97,63,.25);}
+  .kds-card.agregado{border-color:#FF6B25; animation:kdsBlink 1s ease-in-out infinite;}
+  @keyframes kdsBlink{ 0%,100%{box-shadow:0 0 0 2px rgba(255,107,37,.25);} 50%{box-shadow:0 0 0 5px rgba(255,107,37,.95);} }
+  .kds-aviso{background:#FF6B25; color:#fff; font-weight:800; text-align:center; border-radius:9px; padding:6px; font-size:14px; letter-spacing:.3px;}
+  .kds-it.nuevo .n{color:#FFB98C;}
+  .kds-it.nuevo .q{background:#36c46a;}
+  .kds-btn.ghost{background:transparent; border:1px solid #3A2F55; color:#F5F5F5;}
   .kds-head{display:flex; justify-content:space-between; align-items:baseline; gap:8px;}
   .kds-mesa{font-family:"Fraunces",serif; font-size:24px; font-weight:700; color:#fff;}
   .kds-time{font-size:13px; color:#9A9AA6; white-space:nowrap;}
@@ -856,7 +862,7 @@ function aplicarColorMarca(color){
 }
 let roundAdds = {};              // productos agregados en esta ronda (para la comanda de cocina)
 let appConfig = { auto_comanda: true, consumo_pin: '' };  // opciones del sistema (tabla config)
-const APP_BUILD = "v19";  // 2026-12-11 (nota: pagina carta publica + link/QR + fondo carta)
+const APP_BUILD = "v20";  // 2026-12-11 (nota: agregar producto suma a comanda en cocina + parpadeo)
 
 /* ===================================================================
    Init
@@ -1635,13 +1641,16 @@ function renderComandas(list){
   if(list.length===0){ board.innerHTML='<p class="kds-empty">Sin comandas pendientes 🎉</p>'; return; }
   board.innerHTML=list.map(c=>{
     const items=(c.items||[]).map(it=>
-      `<div class="kds-it"><span class="q">${esc(String(it.cantidad))}</span><span class="n">${esc(it.nombre)}${it.detalle?`<br><b>${esc(it.detalle)}</b>`:''}${it.nota?`<small>${esc(it.nota)}</small>`:''}</span></div>`).join('');
+      `<div class="kds-it${it.nuevo?' nuevo':''}"><span class="q">${esc(String(it.cantidad))}</span><span class="n">${it.nuevo?'➕ ':''}${esc(it.nombre)}${it.detalle?`<br><b>${esc(it.detalle)}</b>`:''}${it.nota?`<small>${esc(it.nota)}</small>`:''}</span></div>`).join('');
     const min=Math.floor((Date.now()-new Date(c.creada_en).getTime())/60000);
-    const urg = min>=10 ? ' urgente' : (min>=5 ? ' aviso' : '');
+    const urg = c.agregado ? ' agregado' : (min>=10 ? ' urgente' : (min>=5 ? ' aviso' : ''));
+    const banner = c.agregado ? '<div class="kds-aviso">➕ Producto agregado</div>' : '';
+    const vistoBtn = c.agregado ? `<button class="kds-btn ghost" onclick="vistoComanda(${c.id})">👁 Visto</button>` : '';
     return `<div class="kds-card${urg}">
+      ${banner}
       <div class="kds-head"><span class="kds-mesa">${esc(c.mesa_nombre||'Mesa')}</span><span class="kds-time">${tiempoTxt(c.creada_en)}</span></div>
       <div class="kds-items">${items}</div>
-      <div class="kds-foot"><span class="kds-mozo">${esc(c.mozo_nombre||'')}</span><button class="kds-btn" onclick="entregarComanda(${c.id})">✓ Entregada</button></div>
+      <div class="kds-foot"><span class="kds-mozo">${esc(c.mozo_nombre||'')}</span>${vistoBtn}<button class="kds-btn" onclick="entregarComanda(${c.id})">✓ Entregada</button></div>
     </div>`;
   }).join('');
 }
@@ -1652,6 +1661,12 @@ async function entregarComanda(id){
     if(error) throw error;
     loadComandas();
   }catch(e){ toast('No se pudo marcar la comanda.'); console.error(e); }
+}
+async function vistoComanda(id){
+  try{
+    await sb.from('comandas').update({agregado:false}).eq('id',id);
+    loadComandas();
+  }catch(e){ console.error('visto comanda', e); }
 }
 
 /* ===================================================================
@@ -2715,14 +2730,27 @@ async function enviarComanda(){
   const pend = currentItems.filter(it=> !it.comandado);
   if(!pend.length){ return false; }
   const items = pend.map(it=>({ nombre: it.nombre_producto, cantidad: it.cantidad, nota:'', detalle: it.detalle||'' }));
-  // 1) Pantalla de cocina (KDS)
+  // 1) Pantalla de cocina (KDS): si la mesa ya tiene comanda pendiente, se SUMA a esa y avisa
   try{
-    await sb.from('comandas').insert({
-      venta_id: currentVenta ? currentVenta.id : null,
-      mesa_nombre: currentMesa.nombre,
-      mozo_nombre: currentUser.nombre,
-      items, estado: 'pendiente'
-    });
+    let existente=null;
+    if(currentVenta){
+      const {data:ex}=await sb.from('comandas').select('*')
+        .eq('venta_id', currentVenta.id).eq('estado','pendiente')
+        .order('creada_en',{ascending:false}).limit(1);
+      existente = ex && ex[0];
+    }
+    if(existente){
+      const nuevos = items.map(it=> Object.assign({}, it, {nuevo:true}));
+      const merged = (existente.items||[]).concat(nuevos);
+      await sb.from('comandas').update({ items: merged, agregado:true, mozo_nombre: currentUser.nombre }).eq('id', existente.id);
+    } else {
+      await sb.from('comandas').insert({
+        venta_id: currentVenta ? currentVenta.id : null,
+        mesa_nombre: currentMesa.nombre,
+        mozo_nombre: currentUser.nombre,
+        items, estado: 'pendiente'
+      });
+    }
   }catch(e){ console.error('insert comanda', e); }
   // 2) Imprimir (vía estación)
   enqueuePrint('comanda', {
