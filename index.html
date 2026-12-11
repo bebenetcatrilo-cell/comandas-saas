@@ -537,12 +537,40 @@
               <option value="prueba">Prueba</option>
             </select>
           </label>
+          <label class="adm-l" style="grid-column:1 / -1;">Dirección (sale en el ticket)<input id="acDir" class="adm-i" placeholder="Calle 123, Localidad"></label>
         </div>
         <div style="display:flex; gap:10px; margin-top:12px;">
           <button class="btn btn-gold" id="acCrear" onclick="crearClienteAdmin()">Crear local</button>
           <button class="btn btn-soft" onclick="admToggleForm()">Cancelar</button>
         </div>
         <div id="acMsg" style="margin-top:10px; font-size:14px;"></div>
+      </div>
+
+      <!-- Form editar -->
+      <div id="admEdit" class="hidden" style="background:var(--card); border:1px solid var(--gold); border-radius:14px; padding:16px; margin-bottom:16px;">
+        <div style="font-weight:800; margin-bottom:10px;">Editar local — <span id="aeTitulo"></span></div>
+        <input type="hidden" id="aeId">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <label class="adm-l">Nombre del local<input id="aeNombre" class="adm-i"></label>
+          <label class="adm-l">Color<input id="aeColor" class="adm-i" type="color" style="height:44px; padding:4px;"></label>
+          <label class="adm-l">Plan
+            <select id="aePlan" class="adm-i">
+              <option value="mensual">Mensual</option>
+              <option value="anual">Anual</option>
+              <option value="prueba">Prueba</option>
+            </select>
+          </label>
+          <label class="adm-l">Vence el<input id="aeVence" class="adm-i" type="date"></label>
+          <label class="adm-l" style="grid-column:1 / -1;">Dirección (sale en el ticket)<input id="aeDir" class="adm-i" placeholder="Calle 123, Localidad"></label>
+          <label class="adm-l" style="grid-column:1 / -1;">Usuario / email (login del local)<input id="aeEmail" class="adm-i" type="email"></label>
+          <label class="adm-l">Nueva clave <span style="opacity:.6">(vacío = no cambia)</span><input id="aePass" class="adm-i" placeholder="dejar vacío"></label>
+          <label class="adm-l">Nuevo PIN del dueño <span style="opacity:.6">(vacío = no cambia)</span><input id="aePin" class="adm-i" inputmode="numeric" placeholder="dejar vacío"></label>
+        </div>
+        <div style="display:flex; gap:10px; margin-top:12px;">
+          <button class="btn btn-gold" id="aeGuardar" onclick="guardarEdicion()">Guardar cambios</button>
+          <button class="btn btn-soft" onclick="document.getElementById('admEdit').classList.add('hidden')">Cancelar</button>
+        </div>
+        <div id="aeMsg" style="margin-top:10px; font-size:14px;"></div>
       </div>
 
       <div id="admClientes"><p class="login-sub">Cargando…</p></div>
@@ -724,6 +752,7 @@ let cajaActual = null;           // caja abierta del dia
 let negocioActual = 'wikend'; // 'tardecita' | 'wikend' (lo define la caja)
 function negocioNombre(n){ return (CLIENTE && CLIENTE.nombre) || 'Comandas'; }
 function logoCliente(){ return (CLIENTE && CLIENTE.logo) || ''; }
+function direccionCliente(){ return (CLIENTE && CLIENTE.direccion) || ''; }
 function prodEnNegocio(p){ const n=p.negocio||'tardecita'; return n==='ambos' || n===negocioActual; }
 function aplicarTema(){
   // Cálido = Tardecita con caja abierta. Oscuro (modo bar) = Wikend o inicio.
@@ -734,7 +763,7 @@ function aplicarTema(){
 }
 let roundAdds = {};              // productos agregados en esta ronda (para la comanda de cocina)
 let appConfig = { auto_comanda: true, consumo_pin: '' };  // opciones del sistema (tabla config)
-const APP_BUILD = "2026-12-11 · SaaS v2 (panel admin)";    // sello de versión (para chequear caché)
+const APP_BUILD = "2026-12-11 · SaaS v3 (editar/clave/dir)";    // sello de versión (para chequear caché)
 
 /* ===================================================================
    Init
@@ -822,6 +851,7 @@ async function cerrarLocal(){
 }
 
 /* ===================== PANEL SUPERADMIN ===================== */
+let ADM_CLIENTES = [];
 function entrarPanelAdmin(){
   // ocultar login y cualquier vista de caja; mostrar solo el panel
   document.querySelectorAll('#app > section').forEach(s=>s.classList.add('hidden'));
@@ -843,16 +873,19 @@ async function cargarClientesAdmin(){
   try{
     const { data, error } = await sb.rpc('admin_listar_clientes');
     if(error) throw error;
-    if(!data || !data.length){ cont.innerHTML='<p class="login-sub">Todavía no hay locales. Tocá "+ Nuevo local".</p>'; return; }
-    cont.innerHTML = data.map(c=>{
+    ADM_CLIENTES = data || [];
+    if(!ADM_CLIENTES.length){ cont.innerHTML='<p class="login-sub">Todavía no hay locales. Tocá "+ Nuevo local".</p>'; return; }
+    cont.innerHTML = ADM_CLIENTES.map(c=>{
       const on = c.activo;
       const badge = on ? '<span class="adm-badge adm-on">Activo</span>' : '<span class="adm-badge adm-off">Suspendido</span>';
       const dot = c.color ? '<span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:'+c.color+';"></span>' : '';
+      const dir = c.direccion ? ' · '+c.direccion : '';
       return '<div class="adm-card">'
         + '<div style="flex:1; min-width:180px;">'
         +   '<div style="font-weight:800; font-size:16px; display:flex; align-items:center; gap:8px;">'+dot+(c.nombre||'')+' '+badge+'</div>'
-        +   '<div style="font-size:13px; color:var(--ink-soft); margin-top:3px;">'+(c.email||'sin login')+' · Plan '+(c.plan||'—')+' · Vence '+fmtVence(c.vence_el)+'</div>'
+        +   '<div style="font-size:13px; color:var(--ink-soft); margin-top:3px;">'+(c.email||'sin login')+' · Plan '+(c.plan||'—')+' · Vence '+fmtVence(c.vence_el)+dir+'</div>'
         + '</div>'
+        + '<button class="btn btn-soft" onclick="editarCliente('+c.id+')">Editar</button>'
         + '<button class="btn '+(on?'btn-soft':'btn-gold')+'" onclick="toggleActivoCliente('+c.id+','+(on?'false':'true')+')">'+(on?'Suspender':'Activar')+'</button>'
         + '</div>';
     }).join('');
@@ -867,6 +900,55 @@ async function toggleActivoCliente(id, nuevo){
     cargarClientesAdmin();
   }catch(e){ alert('No se pudo cambiar el estado: '+(e.message||e)); }
 }
+function editarCliente(id){
+  const c = ADM_CLIENTES.find(x=>x.id===id);
+  if(!c) return;
+  document.getElementById('admForm').classList.add('hidden');
+  document.getElementById('aeId').value = c.id;
+  document.getElementById('aeTitulo').textContent = c.nombre||'';
+  document.getElementById('aeNombre').value = c.nombre||'';
+  document.getElementById('aeColor').value = c.color||'#FF6B25';
+  document.getElementById('aePlan').value = c.plan||'mensual';
+  document.getElementById('aeVence').value = c.vence_el||'';
+  document.getElementById('aeDir').value = c.direccion||'';
+  document.getElementById('aeEmail').value = c.email||'';
+  document.getElementById('aePass').value = '';
+  document.getElementById('aePin').value = '';
+  const msg=document.getElementById('aeMsg'); msg.textContent='';
+  const f=document.getElementById('admEdit'); f.classList.remove('hidden');
+  f.scrollIntoView({behavior:'smooth', block:'start'});
+}
+async function guardarEdicion(){
+  const msg=document.getElementById('aeMsg'); msg.style.color='var(--ink-soft)'; msg.textContent='';
+  const id=parseInt(document.getElementById('aeId').value,10);
+  const nombre=(document.getElementById('aeNombre').value||'').trim();
+  const color=document.getElementById('aeColor').value||'#FF6B25';
+  const plan=document.getElementById('aePlan').value||'mensual';
+  const vence=document.getElementById('aeVence').value||null;
+  const dir=(document.getElementById('aeDir').value||'').trim();
+  const email=(document.getElementById('aeEmail').value||'').trim();
+  const pass=(document.getElementById('aePass').value||'').trim();
+  const pin=(document.getElementById('aePin').value||'').trim();
+  if(!id || !nombre){ msg.style.color='#e46a6a'; msg.textContent='Falta el nombre.'; return; }
+  const btn=document.getElementById('aeGuardar'); btn.disabled=true; btn.textContent='Guardando…';
+  try{
+    const { error } = await sb.rpc('admin_guardar_cliente', {
+      p_cliente_id:id, p_nombre:nombre, p_color:color, p_plan:plan, p_vence:vence,
+      p_direccion:dir, p_email:email||null, p_password:pass||null, p_pin:pin||null
+    });
+    if(error) throw error;
+    msg.style.color='#36c46a';
+    let extra='';
+    if(pass) extra+=' · Clave nueva: '+pass;
+    if(pin) extra+=' · PIN nuevo: '+pin;
+    msg.textContent='✅ Guardado.'+extra;
+    cargarClientesAdmin();
+    setTimeout(()=>{ document.getElementById('admEdit').classList.add('hidden'); }, 1500);
+  }catch(e){
+    msg.style.color='#e46a6a';
+    msg.textContent='No se pudo guardar: '+(e.message||e);
+  }finally{ btn.disabled=false; btn.textContent='Guardar cambios'; }
+}
 async function crearClienteAdmin(){
   const msg=document.getElementById('acMsg'); msg.style.color='var(--ink-soft)'; msg.textContent='';
   const nombre=(document.getElementById('acNombre').value||'').trim();
@@ -876,17 +958,18 @@ async function crearClienteAdmin(){
   const color=document.getElementById('acColor').value||'#FF6B25';
   const plan=document.getElementById('acPlan').value||'mensual';
   const vence=document.getElementById('acVence').value||null;
+  const dir=(document.getElementById('acDir').value||'').trim();
   if(!nombre||!email||!pass||!pin){ msg.style.color='#e46a6a'; msg.textContent='Completá nombre, email, clave y PIN.'; return; }
   const btn=document.getElementById('acCrear'); btn.disabled=true; btn.textContent='Creando…';
   try{
     const { data, error } = await sb.rpc('admin_crear_cliente', {
       p_nombre:nombre, p_email:email, p_password:pass, p_pin:pin,
-      p_color:color, p_plan:plan, p_vence:vence
+      p_color:color, p_plan:plan, p_vence:vence, p_direccion:dir
     });
     if(error) throw error;
     msg.style.color='#36c46a';
     msg.innerHTML='✅ Local creado. Entra con:<br><b>'+email+'</b> / '+pass+' · PIN del dueño: <b>'+pin+'</b>';
-    ['acNombre','acEmail','acPass','acPin','acVence'].forEach(id=>document.getElementById(id).value='');
+    ['acNombre','acEmail','acPass','acPin','acVence','acDir'].forEach(id=>document.getElementById(id).value='');
     cargarClientesAdmin();
   }catch(e){
     msg.style.color='#e46a6a';
@@ -2465,6 +2548,7 @@ function buildTicket(d){
   return `
     ${logoCliente()?`<img class="tk-logo" src="${logoCliente()}">`:''}
     <div class="tk-sub" style="font-weight:700;">${esc(negocioNombre(d.negocio))}</div>
+    ${direccionCliente()?`<div class="tk-meta">${esc(direccionCliente())}</div>`:''}
     <div class="tk-sub">${esCuenta?'Cuenta — Total a pagar':'Comprobante de consumo'}</div>
     ${esCuenta?'':`<div class="tk-comp">Comprobante ${fmtComp(d.nro)}</div>`}
     <div class="tk-line"></div>
@@ -2514,6 +2598,7 @@ function ticketTextoSunmi(d){
   const esCuenta = !!d.cuenta;
   let o='';
   o+=sCenter(negocioNombre(d.negocio||negocioActual))+'\n';
+  if(direccionCliente()) o+=sCenter(direccionCliente())+'\n';
   o+=sCenter(esCuenta?'Cuenta - Total a pagar':'Comprobante de consumo')+'\n';
   if(!esCuenta && d.nro) o+=sCenter(fmtComp(d.nro))+'\n';
   o+=sLine()+'\n'+fechaTxt+'\n'+String(d.mesa)+(d.cliente?(' - '+d.cliente):'')+'\n'+'Atendio: '+String(d.mozo)+'\n'+sLine()+'\n';
@@ -3268,6 +3353,8 @@ function buildReporte(d){
   const saleLines=(d.sales||[]).map(s=>`<div class="tk-it"><span>${esc(fmtComp(s.nro))} · ${esc(s.hora)}</span><span>${money(s.total)}</span></div>`).join('');
   return `
     ${logoCliente()?`<img class="tk-logo" src="${logoCliente()}">`:''}
+    <div class="tk-sub" style="font-weight:700;">${esc(negocioNombre())}</div>
+    ${direccionCliente()?`<div class="tk-meta">${esc(direccionCliente())}</div>`:''}
     <div class="tk-sub">Reporte de ventas</div>
     <div class="tk-comp">${esc(d.periodo||'')}</div>
     <div class="tk-line"></div>
