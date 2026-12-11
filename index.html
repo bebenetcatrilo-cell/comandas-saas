@@ -673,6 +673,23 @@
     </div>
   </section>
 
+  <!-- AYUDA -->
+  <section id="ayudaView" class="hidden">
+    <div class="mv-head">
+      <button class="icon-btn" onclick="goMesas()">←</button>
+      <h2>❓ Ayuda</h2>
+    </div>
+    <div class="mv-body">
+      <div style="max-width:640px; margin:0 auto;">
+        <input id="ayudaSearch" placeholder="🔎 Escribí tu pregunta… (ej: cómo cobrar, delivery, cambiar precio)"
+          style="width:100%; padding:14px; border-radius:12px; border:1px solid var(--line); background:var(--card); color:var(--ink); font-size:16px; margin-bottom:12px;"
+          oninput="renderAyuda(this.value)">
+        <div id="ayudaChips" style="display:flex; flex-wrap:wrap; gap:7px; margin-bottom:14px;"></div>
+        <div id="ayudaList"></div>
+      </div>
+    </div>
+  </section>
+
   <!-- STOCK COCINA -->
   <section id="stockView" class="hidden">
     <div class="mv-head">
@@ -829,7 +846,7 @@ function aplicarColorMarca(color){
 }
 let roundAdds = {};              // productos agregados en esta ronda (para la comanda de cocina)
 let appConfig = { auto_comanda: true, consumo_pin: '' };  // opciones del sistema (tabla config)
-const APP_BUILD = "v16";  // 2026-12-11 (nota: PWA instalable, teclado centrado, anti-zoom movil)
+const APP_BUILD = "v17";  // 2026-12-11 (nota: ayuda con buscador + no mostrar instalar si ya instalada)
 
 /* ===================================================================
    Init
@@ -838,6 +855,79 @@ function configOk(){
   return SUPABASE_URL && SUPABASE_URL.startsWith("http") &&
          SUPABASE_ANON_KEY && SUPABASE_ANON_KEY.length > 20;
 }
+/* ===================== AYUDA (buscador local, sin IA externa) ===================== */
+const HELP=[
+ {q:'¿Cómo entro al sistema?', a:'Entrás con el usuario y la clave del local (una sola vez por dispositivo). Después elegís tu nombre y ponés tu PIN de 6 dígitos. De ahí en adelante ese aparato abre directo en la pantalla del PIN.', tags:'entrar login ingresar acceder clave usuario pin arrancar'},
+ {q:'Me olvidé el PIN', a:'El encargado (rol Superadmin) lo cambia desde Menú → Mozos → tocás el usuario → ponés un PIN nuevo de 6 dígitos. Si lo que olvidaste es la clave del local, la cambia el administrador del sistema.', tags:'olvide perdi pin clave contraseña recuperar no me acuerdo'},
+ {q:'¿Cómo abro la caja?', a:'Menú → Caja → Abrir caja. Ponés el monto inicial. Sin la caja abierta no se puede cobrar ni ver los pedidos de delivery.', tags:'abrir caja apertura iniciar monto empezar dia'},
+ {q:'¿Cómo cierro la caja?', a:'Menú → Caja → Cerrar caja. Te muestra el total del día; contás el efectivo y confirmás.', tags:'cerrar caja cierre arqueo fin dia total'},
+ {q:'¿Cómo tomo un pedido en una mesa?', a:'Tocás la mesa, agregás los productos (tocás cada uno y se van sumando) y después tocás "Enviar comanda a cocina".', tags:'pedido mesa tomar cargar orden comanda productos'},
+ {q:'¿Cómo mando la comanda a la cocina?', a:'Dentro de la mesa tocás "Enviar comanda a cocina". Va a la pantalla de cocina y/o se imprime, según cómo tengas configurado.', tags:'cocina comanda enviar mandar imprimir'},
+ {q:'Agregué algo a una mesa que ya mandé, ¿cómo lo sumo?', a:'Entrás a la mesa, agregás lo nuevo y volvés a tocar "Enviar comanda". Solo manda lo nuevo, no repite lo anterior.', tags:'agregar sumar modificar pedido enviado ya mandado mas productos cambiar'},
+ {q:'¿Cómo cobro una mesa?', a:'Entrás a la mesa → Cobrar → elegís la forma de pago → "Cobrar + ticket" (o "sin ticket"). La mesa queda libre.', tags:'cobrar pagar cobro pago cerrar mesa ticket forma'},
+ {q:'¿Cómo cobro sin imprimir ticket?', a:'En la pantalla de cobro tocás "Cobrar sin ticket". Cobra igual pero no imprime nada.', tags:'cobrar sin ticket imprimir papel'},
+ {q:'¿Qué es el Consumo personal?', a:'Es un consumo interno que NO suma a la caja: solo descuenta stock y queda registrado el movimiento. En la forma de pago elegís "Consumo personal".', tags:'consumo personal interno empleado gratis stock descuento'},
+ {q:'¿Cómo pongo una clave al Consumo personal?', a:'Menú → Opciones → "Clave para Consumo personal". Si la dejás vacía, no pide clave; si ponés una, la pide antes de cada consumo.', tags:'clave consumo personal contraseña proteger seguridad'},
+ {q:'¿Cómo cargo un delivery a mano?', a:'Menú → Delivery → "+ Nuevo delivery". Cargás nombre, teléfono y dirección, y después le sumás los productos igual que a una mesa.', tags:'delivery pedido domicilio nuevo manual telefono direccion'},
+ {q:'¿Qué es el link para que los clientes pidan solos?', a:'En Delivery hay un link propio de tu local. Lo compartís por WhatsApp o Instagram y tus clientes arman el pedido solos; entra directo a tu Delivery. Podés copiarlo, compartirlo o mostrar el QR.', tags:'link autopedido pedir solos clientes online carta qr compartir whatsapp'},
+ {q:'Cargué un producto pero no aparece en el link de pedido', a:'El producto tiene que estar Activo y marcado "en carta" o "en delivery". Si no está marcado, no sale en el link. (Y si tiene precio en $0 conviene ponerle el precio primero.)', tags:'link carta no aparece producto delivery mostrar precio activar'},
+ {q:'¿Qué es la pantalla de cocina?', a:'Es la pantalla donde la cocina ve las comandas en vivo y las va marcando como listas. Se entra con un usuario de rol "Pantalla" y su PIN (lo crea el encargado desde Menú → Mozos).', tags:'cocina pantalla kds comandas monitor display'},
+ {q:'¿Cómo cargo un producto nuevo?', a:'Menú → Productos → "+ Nuevo". Ponés nombre, precio, categoría y si va a la cocina.', tags:'producto cargar nuevo crear agregar menu carta'},
+ {q:'¿Cómo cambio un precio?', a:'Menú → Productos → tocás el producto → cambiás el precio → Guardar.', tags:'precio cambiar modificar actualizar editar producto valor'},
+ {q:'¿Cómo pongo un producto en la carta o en delivery?', a:'En cada producto hay un interruptor "en carta" y otro "en delivery". Activalos para que el producto salga en el link de pedido.', tags:'carta delivery marcar activar mostrar producto link interruptor'},
+ {q:'¿Cómo manejo el stock de la cocina?', a:'Menú → Stock cocina. Cargás los insumos y el sistema los va descontando según la receta de cada producto cuando se vende.', tags:'stock insumos cocina inventario receta descontar'},
+ {q:'¿Cómo creo un mozo o usuario?', a:'Menú → Mozos → "+ Nuevo". Ponés el nombre, el rol (Mozo, Encargado, Pantalla) y un PIN de 6 dígitos.', tags:'mozo usuario crear nuevo pin rol empleado personal'},
+ {q:'¿Cómo configuro las mesas?', a:'Menú → Config. mesas. Agregás, nombrás y acomodás las mesas del salón.', tags:'mesas configurar agregar plano salon acomodar'},
+ {q:'¿Cómo pongo el logo del local?', a:'Menú → Opciones → "Logo del local" → subís la imagen. Aparece en el login, arriba de la pantalla, en los tickets y en el link de pedido.', tags:'logo imagen marca subir identidad'},
+ {q:'¿Cómo cambio el color del local?', a:'Menú → Opciones → "Color del local" → elegís el color. Pinta los botones y detalles de todo el sistema.', tags:'color identidad tema botones personalizar'},
+ {q:'¿Cómo cambio entre modo día y noche?', a:'En la compu está arriba a la derecha (🌗) y en el celu en el menú. Día = fondo claro con letras oscuras; Noche = fondo oscuro. Cada dispositivo recuerda el suyo.', tags:'dia noche modo oscuro claro tema fondo letras'},
+ {q:'¿Cómo pongo pantalla completa?', a:'Botón ⛶ arriba a la derecha en la compu, o en el menú en el celu. Ocupa todo el monitor. Con la tecla Esc volvés.', tags:'pantalla completa fullscreen monitor maximizar'},
+ {q:'¿Cómo instalo la app en el celular?', a:'Al abrir el sistema desde el celu aparece un cartel "Instalar". En iPhone: tocás Compartir → "Agregar a inicio". Queda con su ícono y se abre como una app.', tags:'instalar app celular telefono pwa icono bajar descargar'},
+ {q:'¿Cómo imprimo los tickets?', a:'Con una Sunmi imprime en su impresora interna. Con PC, dejás una compu del mostrador como "estación de impresión" (Menú → Opciones → "Imprimir en ESTA compu") y esa máquina imprime sola lo que mandan los demás.', tags:'imprimir ticket impresora sunmi estacion mostrador comanda papel'},
+ {q:'¿Dónde veo las ventas del día (reportes)?', a:'Menú → Reportes. Ves las ventas del día, por mozo y por forma de pago, y podés reimprimir tickets.', tags:'reportes ventas informe dia totales plata recaudacion'},
+ {q:'¿Cómo cierro sesión o cambio de local?', a:'Menú → Cerrar sesión. Para cambiar de local se pide la clave del local, así nadie lo cierra sin querer.', tags:'cerrar sesion salir cambiar local logout desloguear'},
+ {q:'No me deja cobrar / me da error', a:'Primero fijate que la caja esté abierta (Menú → Caja). Si el error sigue, anotá qué dice exactamente y pasáselo al administrador del sistema.', tags:'error no cobra no deja problema falla no funciona'}
+];
+function _normA(s){ return (s||'').toString().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''); }
+function goAyuda(){
+  showView('ayudaView'); setActiveMenu('ayuda'); closeSidebar();
+  const chips=['Cobrar','Delivery','Precios','Cocina','Instalar app','PIN','Consumo personal'];
+  const ch=document.getElementById('ayudaChips');
+  if(ch) ch.innerHTML = chips.map(c=>`<button class="chip" style="cursor:pointer" onclick="buscarAyuda('${c}')">${c}</button>`).join('');
+  const s=document.getElementById('ayudaSearch'); if(s) s.value='';
+  renderAyuda('');
+}
+function buscarAyuda(t){ const s=document.getElementById('ayudaSearch'); if(s) s.value=t; renderAyuda(t); }
+function renderAyuda(q){
+  const cont=document.getElementById('ayudaList'); if(!cont) return;
+  const nq=_normA(q).trim();
+  let items;
+  if(!nq){ items = HELP.map((h,i)=>({h,i})); }
+  else {
+    const toks=nq.split(/[^a-z0-9]+/).filter(t=>t.length>2);
+    items = HELP.map((h,i)=>{
+      const hay=_normA(h.q+' '+h.a+' '+h.tags);
+      let score=0; toks.forEach(t=>{ if(hay.indexOf(t)>=0) score++; });
+      return {h,i,score};
+    }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score);
+  }
+  if(!items.length){ cont.innerHTML='<p class="login-sub" style="padding:14px 0;">No encontré una respuesta para eso. Probá con otras palabras (ej: "cobrar", "delivery", "precio"), o escribile al administrador.</p>'; return; }
+  const firstIdx = nq ? items[0].i : -1;
+  cont.innerHTML = items.map(({h,i})=>{
+    const abierto = (i===firstIdx);
+    return `<div style="background:var(--card); border:1px solid var(--line); border-radius:12px; margin-bottom:10px; overflow:hidden;">
+      <button onclick="toggleAyuda(${i})" style="width:100%; text-align:left; background:none; border:none; color:var(--ink); font-weight:700; font-size:15px; padding:14px; cursor:pointer; display:flex; justify-content:space-between; gap:10px; align-items:center;">
+        <span>${esc(h.q)}</span><span id="ayAr${i}" style="color:var(--gold); font-size:20px;">${abierto?'–':'+'}</span>
+      </button>
+      <div id="ayAns${i}" class="${abierto?'':'hidden'}" style="padding:0 14px 14px; color:var(--ink-soft); font-size:14px; line-height:1.55;">${esc(h.a)}</div>
+    </div>`;
+  }).join('');
+}
+function toggleAyuda(i){
+  const a=document.getElementById('ayAns'+i), ar=document.getElementById('ayAr'+i);
+  if(!a) return; const hidden=a.classList.toggle('hidden'); if(ar) ar.textContent = hidden ? '+' : '–';
+}
+
 /* ===================== PWA + experiencia celular ===================== */
 let deferredInstall = null;
 window.addEventListener('beforeinstallprompt', (e)=>{ e.preventDefault(); deferredInstall = e; mostrarBannerInstall(true); });
@@ -847,9 +937,10 @@ function esStandalone(){ try{ return window.matchMedia('(display-mode: standalon
 function esMovil(){ return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent||''); }
 function esIOS(){ return /iPhone|iPad|iPod/i.test(navigator.userAgent||''); }
 function installDescartado(){ try{ return localStorage.getItem('pwa_descartado')==='1'; }catch(e){ return false; } }
+function yaInstalada(){ try{ return localStorage.getItem('pwa_install')==='1'; }catch(e){ return false; } }
 
 function mostrarBannerInstall(conBoton){
-  if(document.getElementById('pwaBanner') || esStandalone() || installDescartado()) return;
+  if(document.getElementById('pwaBanner') || esStandalone() || yaInstalada() || installDescartado()) return;
   const b=document.createElement('div'); b.id='pwaBanner';
   b.style.cssText='position:fixed;left:10px;right:10px;bottom:10px;z-index:9000;background:#1b1b22;border:1px solid var(--gold);border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:12px;box-shadow:0 10px 34px rgba(0,0,0,.55);color:#fff;max-width:520px;margin:0 auto;';
   const texto = conBoton
@@ -1255,7 +1346,7 @@ async function submitPin(){
    Navegación
    =================================================================== */
 function showView(id){
-  ['login','mesasView','mesaView','deliveryView','stockView','prodView','adminView','cajaView','pantallaView','printStationView','opcionesView'].forEach(s=>{
+  ['login','mesasView','mesaView','deliveryView','stockView','prodView','adminView','cajaView','pantallaView','printStationView','opcionesView','ayudaView'].forEach(s=>{
     const el=document.getElementById(s); if(el) el.classList.toggle('hidden', s!==id);
   });
 }
@@ -1272,7 +1363,8 @@ function renderSidebar(){
     {k:'stock', t:'Stock cocina', i:'📦', show:sa},
     {k:'mozos', t:'Mozos', i:'👤', show:sa},
     {k:'cmesas', t:'Config. mesas', i:'⚙', show:sa},
-    {k:'opciones', t:'Opciones', i:'🛠', show:sa}
+    {k:'opciones', t:'Opciones', i:'🛠', show:sa},
+    {k:'ayuda', t:'Ayuda', i:'❓', show:true}
   ];
   document.getElementById('sbNav').innerHTML = items.filter(x=>x.show).map(x=>
     `<button class="sb-item" data-k="${x.k}" onclick="navTo('${x.k}')"><span class="sb-ico">${x.i}</span>${x.t}</button>`).join('');
@@ -1287,6 +1379,7 @@ function renderSidebar(){
 function navTo(k){
   closeSidebar();
   if(k==='opciones'){ abrirOpciones(); return; }
+  if(k==='ayuda'){ goAyuda(); return; }
   if(k==='delivery'){ goDelivery(); return; }
   if(k==='stock'){ goStock(); return; }
   if(k==='mesas') goMesas();
