@@ -64,7 +64,7 @@
   html,body{margin:0; height:100%;}
   body{
     font-family:"Inter",system-ui,sans-serif; color:var(--ink);
-    background:var(--cream); overscroll-behavior:none;
+    background:var(--cream); overscroll-behavior:none; touch-action:pan-x pan-y;
   }
   .hidden{display:none !important;}
   button{font-family:inherit; cursor:pointer; border:none; background:none; color:inherit;}
@@ -829,7 +829,7 @@ function aplicarColorMarca(color){
 }
 let roundAdds = {};              // productos agregados en esta ronda (para la comanda de cocina)
 let appConfig = { auto_comanda: true, consumo_pin: '' };  // opciones del sistema (tabla config)
-const APP_BUILD = "v15";  // 2026-12-11 (nota: alinear botones inferiores en PC)
+const APP_BUILD = "v16";  // 2026-12-11 (nota: PWA instalable, teclado centrado, anti-zoom movil)
 
 /* ===================================================================
    Init
@@ -838,9 +838,57 @@ function configOk(){
   return SUPABASE_URL && SUPABASE_URL.startsWith("http") &&
          SUPABASE_ANON_KEY && SUPABASE_ANON_KEY.length > 20;
 }
+/* ===================== PWA + experiencia celular ===================== */
+let deferredInstall = null;
+window.addEventListener('beforeinstallprompt', (e)=>{ e.preventDefault(); deferredInstall = e; mostrarBannerInstall(true); });
+window.addEventListener('appinstalled', ()=>{ const b=document.getElementById('pwaBanner'); if(b) b.remove(); try{ localStorage.setItem('pwa_install','1'); }catch(_){}; });
+
+function esStandalone(){ try{ return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone===true; }catch(e){ return false; } }
+function esMovil(){ return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent||''); }
+function esIOS(){ return /iPhone|iPad|iPod/i.test(navigator.userAgent||''); }
+function installDescartado(){ try{ return localStorage.getItem('pwa_descartado')==='1'; }catch(e){ return false; } }
+
+function mostrarBannerInstall(conBoton){
+  if(document.getElementById('pwaBanner') || esStandalone() || installDescartado()) return;
+  const b=document.createElement('div'); b.id='pwaBanner';
+  b.style.cssText='position:fixed;left:10px;right:10px;bottom:10px;z-index:9000;background:#1b1b22;border:1px solid var(--gold);border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:12px;box-shadow:0 10px 34px rgba(0,0,0,.55);color:#fff;max-width:520px;margin:0 auto;';
+  const texto = conBoton
+    ? 'Instalá la app en tu celu para abrirla más rápido.'
+    : 'Para instalar: tocá <b>Compartir</b> y después <b>“Agregar a inicio”</b>.';
+  b.innerHTML='<img src="icon-192.png" alt="" style="width:42px;height:42px;border-radius:9px;">'
+    +'<div style="flex:1;font-size:13px;line-height:1.35;">'+texto+'</div>'
+    +(conBoton?'<button id="pwaInstall" style="border:none;background:var(--gold);color:#fff;font-weight:800;border-radius:10px;padding:10px 15px;cursor:pointer;white-space:nowrap;">Instalar</button>':'')
+    +'<button id="pwaClose" aria-label="Cerrar" style="border:none;background:transparent;color:#9a9aa6;font-size:22px;line-height:1;cursor:pointer;padding:0 2px;">×</button>';
+  document.body.appendChild(b);
+  document.getElementById('pwaClose').onclick=()=>{ b.remove(); try{ localStorage.setItem('pwa_descartado','1'); }catch(_){} };
+  const bi=document.getElementById('pwaInstall');
+  if(bi){ bi.onclick=async ()=>{ if(!deferredInstall) return; deferredInstall.prompt(); try{ await deferredInstall.userChoice; }catch(_){}; deferredInstall=null; b.remove(); }; }
+}
+
+function initPWAyMovil(){
+  // 1) Service worker (habilita instalar)
+  if('serviceWorker' in navigator){ try{ navigator.serviceWorker.register('sw.js'); }catch(e){} }
+  // 2) Evitar zoom por multitouch / gestos (iOS ignora user-scalable)
+  document.addEventListener('gesturestart', e=>e.preventDefault());
+  document.addEventListener('gesturechange', e=>e.preventDefault());
+  document.addEventListener('touchmove', e=>{ if(e.touches && e.touches.length>1) e.preventDefault(); }, {passive:false});
+  // 3) Centrar el campo cuando aparece el teclado
+  document.addEventListener('focusin', e=>{
+    const t=e.target;
+    if(t && t.matches && t.matches('input,textarea,select')){
+      setTimeout(()=>{ try{ t.scrollIntoView({block:'center', behavior:'smooth'}); }catch(_){} }, 300);
+    }
+  });
+  // 4) En iPhone no hay prompt automático: mostramos instrucción
+  if(esMovil() && esIOS() && !esStandalone() && !installDescartado()){
+    setTimeout(()=> mostrarBannerInstall(false), 1500);
+  }
+}
+
 window.addEventListener('DOMContentLoaded', () => {
   buildPad(); renderDots();
   try{ aplicarTema(); }catch(e){}
+  try{ initPWAyMovil(); }catch(e){}
   try{ prepararLogoTermica(); }catch(e){}
   document.getElementById('buildTag').textContent = 'Versión ' + APP_BUILD;
   var lv=document.getElementById('loginVer'); if(lv) lv.textContent='Versión ' + APP_BUILD;
