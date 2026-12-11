@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Hacé tu pedido</title>
+<link rel="icon" href="../icon-192.png">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<style>
+  :root{
+    --bg:#101014; --card:#17171d; --card2:#1f1f27; --ink:#f3f3f5; --ink-soft:#a7a7b4;
+    --line:#2a2a34; --brand:#FF6B25; --ok:#36c46a; --err:#e46a6a;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  body{margin:0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    background:var(--bg); color:var(--ink); padding-bottom:96px;}
+  .wrap{max-width:620px; margin:0 auto;}
+  header.top{padding:22px 16px 14px; text-align:center; border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg, color-mix(in srgb, var(--brand) 16%, var(--bg)), var(--bg));}
+  header.top img.logo{width:92px; max-width:40%; margin:0 auto 6px; display:block;}
+  header.top h1{margin:0; font-size:24px; color:var(--brand); letter-spacing:.3px;}
+  header.top .dir{font-size:13px; color:var(--ink-soft); margin-top:4px;}
+  .tag{display:inline-block; margin-top:8px; font-size:12px; font-weight:700; padding:3px 10px; border-radius:999px;
+    background:color-mix(in srgb, var(--brand) 18%, transparent); color:var(--brand);}
+  .cat{padding:16px 16px 4px; font-size:13px; font-weight:800; text-transform:uppercase; letter-spacing:1px; color:var(--ink-soft);}
+  .prod{display:flex; gap:12px; align-items:flex-start; padding:12px 16px; border-bottom:1px solid var(--line);}
+  .prod .info{flex:1; min-width:0;}
+  .prod .nom{font-weight:700; font-size:16px;}
+  .prod .desc{font-size:13px; color:var(--ink-soft); margin-top:2px;}
+  .prod .badges{margin-top:4px;}
+  .prod .badge{font-size:11px; font-weight:700; padding:2px 7px; border-radius:999px; background:var(--card2); color:var(--ink-soft); margin-right:5px;}
+  .prod .precio{font-weight:800; white-space:nowrap; margin-top:2px;}
+  .prod .add{min-width:92px; display:flex; flex-direction:column; align-items:flex-end; gap:6px;}
+  .qty{display:flex; align-items:center; gap:10px; background:var(--card2); border-radius:999px; padding:4px;}
+  .qty button{width:30px; height:30px; border-radius:50%; border:none; font-size:18px; font-weight:800;
+    background:var(--brand); color:#fff; cursor:pointer; line-height:1;}
+  .qty b{min-width:18px; text-align:center;}
+  .btn-add{border:none; background:var(--brand); color:#fff; font-weight:800; border-radius:12px; padding:9px 14px; font-size:14px; cursor:pointer;}
+  .nota-i{margin-top:2px; width:100%; max-width:220px; padding:7px 9px; font-size:13px; border-radius:9px;
+    border:1px solid var(--line); background:var(--bg); color:var(--ink);}
+  .barra{position:fixed; left:0; right:0; bottom:0; padding:12px 16px calc(12px + env(safe-area-inset-bottom));
+    background:var(--card); border-top:1px solid var(--line);}
+  .barra .wrap{display:flex;}
+  .barra button{width:100%; border:none; background:var(--brand); color:#fff; font-weight:800; font-size:17px;
+    border-radius:14px; padding:15px; cursor:pointer; display:flex; justify-content:space-between; align-items:center; gap:10px;}
+  .barra button:disabled{opacity:.4;}
+  .ov{position:fixed; inset:0; background:rgba(0,0,0,.6); display:flex; align-items:flex-end; justify-content:center; z-index:50;}
+  .sheet{background:var(--bg); width:100%; max-width:620px; border-radius:20px 20px 0 0; padding:18px 16px calc(18px + env(safe-area-inset-bottom)); max-height:92vh; overflow:auto;}
+  .sheet h2{margin:2px 0 14px; font-size:20px;}
+  .seg{display:flex; background:var(--card2); border-radius:12px; padding:4px; margin-bottom:14px;}
+  .seg button{flex:1; border:none; background:transparent; color:var(--ink-soft); font-weight:700; padding:10px; border-radius:9px; cursor:pointer;}
+  .seg button.on{background:var(--brand); color:#fff;}
+  label.f{display:block; font-size:13px; color:var(--ink-soft); margin:10px 0 4px;}
+  .in{width:100%; padding:12px; border-radius:11px; border:1px solid var(--line); background:var(--card); color:var(--ink); font-size:16px;}
+  textarea.in{min-height:64px; resize:vertical;}
+  .resumen{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px; margin-bottom:12px; font-size:14px;}
+  .resumen .ln{display:flex; justify-content:space-between; padding:3px 0;}
+  .resumen .tot{border-top:1px solid var(--line); margin-top:6px; padding-top:8px; font-weight:800; font-size:17px;}
+  .cerrar{position:absolute;}
+  .msg{text-align:center; padding:60px 20px; color:var(--ink-soft);}
+  .ok-box{text-align:center; padding:10px 6px;}
+  .ok-box .big{font-size:54px;}
+  .ok-box h2{margin:8px 0;}
+  .wa{display:inline-flex; align-items:center; gap:8px; background:#25D366; color:#fff; font-weight:800; border:none;
+    border-radius:12px; padding:13px 18px; font-size:16px; cursor:pointer; text-decoration:none; margin-top:6px;}
+  .lnk{display:block; margin-top:14px; color:var(--ink-soft); background:none; border:none; font-size:15px; cursor:pointer; width:100%;}
+  .foot{text-align:center; font-size:11px; color:var(--ink-soft); opacity:.6; padding:18px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top" id="top" style="display:none;">
+    <img class="logo" id="hLogo" style="display:none;">
+    <h1 id="hNom">—</h1>
+    <div class="dir" id="hDir"></div>
+    <div class="tag">🛵 Pedí online</div>
+  </header>
+  <div id="lista"></div>
+  <div id="estado" class="msg">Cargando carta…</div>
+</div>
+
+<div class="barra" id="barra" style="display:none;">
+  <div class="wrap">
+    <button id="verPedido" onclick="abrirCheckout()" disabled>
+      <span id="barCant">0 productos</span><span id="barTot">$0</span>
+    </button>
+  </div>
+</div>
+
+<div class="foot">Pedidos online · Comandas</div>
+
+<script>
+const SUPABASE_URL="https://tfgklrcjutngqbhodouv.supabase.co";
+const SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRmZ2tscmNqdXRuZ3FiaG9kb3V2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5NjI0MzQsImV4cCI6MjExMjUzODQzNH0.QYhXl27Jazk1W6shnkoRJ09rtFoRVL33Z063ANHjD3U";
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth:{ persistSession:false } });
+
+function slugDeURL(){
+  const p=new URLSearchParams(location.search);
+  let s=p.get('l')||p.get('local');
+  if(!s && location.search.length>1){ s=decodeURIComponent(location.search.slice(1)).split('&')[0].split('=')[0]; }
+  if(!s && location.hash.length>1){ s=decodeURIComponent(location.hash.slice(1)); }
+  return (s||'').trim().toLowerCase();
+}
+const SLUG = slugDeURL();
+let LOCAL=null, PRODS=[], CART={};
+const money = n => '$'+Math.round(n||0).toLocaleString('es-AR');
+
+async function cargar(){
+  if(!SLUG){ document.getElementById('estado').textContent='Link inválido. Pedile al local el link correcto.'; return; }
+  try{
+    const { data, error } = await sb.rpc('carta_publica', { p_slug: SLUG });
+    if(error) throw error;
+    LOCAL = data && data.local;
+    PRODS = (data && data.productos) || [];
+    if(!LOCAL){ document.getElementById('estado').textContent='No encontramos este local.'; return; }
+    if(LOCAL.color){ document.documentElement.style.setProperty('--brand', LOCAL.color); }
+    document.getElementById('hNom').textContent = LOCAL.nombre||'';
+    document.title = 'Pedí en '+(LOCAL.nombre||'');
+    if(LOCAL.direccion){ document.getElementById('hDir').textContent='📍 '+LOCAL.direccion; }
+    if(LOCAL.logo){ const l=document.getElementById('hLogo'); l.src=LOCAL.logo; l.style.display='block'; }
+    document.getElementById('top').style.display='block';
+    if(!LOCAL.activo || !LOCAL.vigente){
+      document.getElementById('estado').innerHTML='<b>Este local no está recibiendo pedidos en este momento.</b>';
+      return;
+    }
+    if(!PRODS.length){
+      document.getElementById('estado').innerHTML='El local todavía no cargó su carta. Volvé más tarde 🙌';
+      return;
+    }
+    render();
+  }catch(e){ document.getElementById('estado').textContent='No se pudo cargar la carta. Probá de nuevo.'; console.error(e); }
+}
+
+function render(){
+  document.getElementById('estado').style.display='none';
+  const cont=document.getElementById('lista');
+  const cats={}; PRODS.forEach(p=>{ const c=p.categoria||'Varios'; (cats[c]=cats[c]||[]).push(p); });
+  let html='';
+  Object.keys(cats).forEach(cat=>{
+    html+='<div class="cat">'+esc(cat)+'</div>';
+    cats[cat].forEach(p=>{ html+=prodHTML(p); });
+  });
+  cont.innerHTML=html;
+  document.getElementById('barra').style.display='block';
+  pintarCart();
+}
+function prodHTML(p){
+  const badges=[]; if(p.sin_tacc) badges.push('Sin TACC'); if(p.destacado) badges.push('⭐ Recomendado'); if(p.etiqueta) badges.push(esc(p.etiqueta));
+  return '<div class="prod" id="prod'+p.id+'">'
+    + '<div class="info">'
+    +   '<div class="nom">'+esc(p.nombre)+'</div>'
+    +   (p.descripcion?'<div class="desc">'+esc(p.descripcion)+'</div>':'')
+    +   (badges.length?'<div class="badges">'+badges.map(b=>'<span class="badge">'+b+'</span>').join('')+'</div>':'')
+    +   '<div class="precio">'+money(p.precio)+'</div>'
+    + '</div>'
+    + '<div class="add" id="add'+p.id+'">'+addHTML(p)+'</div>'
+    + '</div>';
+}
+function addHTML(p){
+  const c=CART[p.id];
+  if(!c) return '<button class="btn-add" onclick="setCant('+p.id+',1)">Agregar</button>';
+  return '<div class="qty"><button onclick="setCant('+p.id+',-1)">−</button><b>'+c.cant+'</b><button onclick="setCant('+p.id+',1)">+</button></div>'
+    + '<input class="nota-i" placeholder="Aclaración (opcional)" value="'+esc(c.nota||'')+'" oninput="setNota('+p.id+',this.value)">';
+}
+function setCant(id,delta){
+  const p=PRODS.find(x=>x.id===id); if(!p) return;
+  const c=CART[id]||{prod:p,cant:0,nota:''};
+  c.cant=Math.max(0,c.cant+delta);
+  if(c.cant===0){ delete CART[id]; } else { CART[id]=c; }
+  document.getElementById('add'+id).innerHTML=addHTML(p);
+  pintarCart();
+}
+function setNota(id,v){ if(CART[id]) CART[id].nota=v; }
+function pintarCart(){
+  let cant=0, tot=0;
+  Object.values(CART).forEach(c=>{ cant+=c.cant; tot+=c.cant*c.prod.precio; });
+  document.getElementById('barCant').textContent = cant+' '+(cant===1?'producto':'productos');
+  document.getElementById('barTot').textContent = money(tot);
+  document.getElementById('verPedido').disabled = (cant===0);
+}
+
+/* ---------- Checkout ---------- */
+let TIPO='delivery';
+function abrirCheckout(){
+  if(!Object.keys(CART).length) return;
+  const ov=document.createElement('div'); ov.className='ov'; ov.id='ovChk';
+  ov.innerHTML=`<div class="sheet">
+    <h2>Tu pedido</h2>
+    <div class="resumen" id="resumen"></div>
+    <div class="seg">
+      <button id="tDel" class="on" onclick="setTipo('delivery')">🛵 Delivery</button>
+      <button id="tRet" onclick="setTipo('retiro')">🏠 Retiro</button>
+    </div>
+    <label class="f">Tu nombre</label><input id="cNom" class="in" placeholder="Nombre">
+    <label class="f">Teléfono</label><input id="cTel" class="in" inputmode="tel" placeholder="Por si te llaman">
+    <div id="dirWrap">
+      <label class="f">Dirección de entrega</label><input id="cDir" class="in" placeholder="Calle, número, referencia">
+    </div>
+    <button class="barra-inner" id="btnEnviar" onclick="enviar()"
+      style="width:100%; border:none; background:var(--brand); color:#fff; font-weight:800; font-size:17px; border-radius:14px; padding:15px; margin-top:16px; cursor:pointer;">
+      Enviar pedido · <span id="btnTot"></span>
+    </button>
+    <div class="msg" id="chkErr" style="padding:10px 0 0; color:var(--err); display:none;"></div>
+    <button class="lnk" onclick="cerrarChk()">← Seguir agregando</button>
+  </div>`;
+  document.body.appendChild(ov);
+  ov.addEventListener('click', e=>{ if(e.target===ov) cerrarChk(); });
+  pintarResumen();
+}
+function cerrarChk(){ const o=document.getElementById('ovChk'); if(o) o.remove(); }
+function setTipo(t){
+  TIPO=t;
+  document.getElementById('tDel').classList.toggle('on', t==='delivery');
+  document.getElementById('tRet').classList.toggle('on', t==='retiro');
+  document.getElementById('dirWrap').style.display = (t==='delivery')?'block':'none';
+}
+function pintarResumen(){
+  let tot=0, html='';
+  Object.values(CART).forEach(c=>{
+    const sub=c.cant*c.prod.precio; tot+=sub;
+    html+='<div class="ln"><span>'+c.cant+' × '+esc(c.prod.nombre)+'</span><span>'+money(sub)+'</span></div>';
+    if(c.nota) html+='<div class="ln" style="font-size:12px; color:var(--ink-soft);"><span>↳ '+esc(c.nota)+'</span><span></span></div>';
+  });
+  html+='<div class="ln tot"><span>Total</span><span>'+money(tot)+'</span></div>';
+  document.getElementById('resumen').innerHTML=html;
+  document.getElementById('btnTot').textContent=money(tot);
+}
+async function enviar(){
+  const err=document.getElementById('chkErr'); err.style.display='none';
+  const nombre=(document.getElementById('cNom').value||'').trim();
+  const tel=(document.getElementById('cTel').value||'').trim();
+  const dir=(document.getElementById('cDir').value||'').trim();
+  if(!nombre){ return mostrarErr('Poné tu nombre.'); }
+  if(TIPO==='delivery' && !dir){ return mostrarErr('Poné la dirección de entrega.'); }
+  const items=Object.values(CART).map(c=>({ id:c.prod.id, cant:c.cant, nota:c.nota||'' }));
+  const btn=document.getElementById('btnEnviar'); btn.disabled=true; btn.textContent='Enviando…';
+  try{
+    const { data, error } = await sb.rpc('crear_pedido_publico', {
+      p_slug:SLUG, p_nombre:nombre, p_tel:tel, p_dir:dir, p_tipo:TIPO, p_items:items
+    });
+    if(error) throw error;
+    pantallaOk(data, {nombre, tel, dir});
+  }catch(e){
+    mostrarErr((e && e.message) ? e.message : 'No se pudo enviar. Probá de nuevo.');
+    btn.disabled=false; btn.textContent='Reintentar';
+  }
+}
+function mostrarErr(m){ const e=document.getElementById('chkErr'); e.textContent=m; e.style.display='block'; }
+
+function pantallaOk(data, datos){
+  const tot = data && data.total;
+  let waBtn='';
+  if(LOCAL.telefono){
+    const fono = String(LOCAL.telefono).replace(/[^0-9]/g,'');
+    let txt = '*Nuevo pedido - '+LOCAL.nombre+'*\n\n';
+    Object.values(CART).forEach(c=>{ txt+='• '+c.cant+' x '+c.prod.nombre+(c.nota?(' ('+c.nota+')'):'')+'\n'; });
+    txt+='\nTotal: '+money(tot)+'\n';
+    txt+=(TIPO==='delivery' ? ('Delivery a: '+datos.dir) : 'Para retirar en el local')+'\n';
+    txt+='Cliente: '+datos.nombre+(datos.tel?(' - '+datos.tel):'');
+    waBtn='<a class="wa" target="_blank" href="https://wa.me/'+fono+'?text='+encodeURIComponent(txt)+'">💬 Avisar por WhatsApp</a>';
+  }
+  const ov=document.getElementById('ovChk');
+  ov.innerHTML=`<div class="sheet"><div class="ok-box">
+    <div class="big">✅</div>
+    <h2>¡Pedido enviado!</h2>
+    <p style="color:var(--ink-soft); margin:0 0 6px;">${esc(LOCAL.nombre)} ya lo recibió y lo está preparando.</p>
+    <p style="font-weight:800; font-size:18px; margin-top:14px;">Total: ${money(tot)}</p>
+    <p style="color:var(--ink-soft); font-size:14px;">${TIPO==='delivery'?('🛵 Envío a: '+esc(datos.dir)):'🏠 Para retirar en el local'}</p>
+    ${waBtn}
+    <button class="lnk" onclick="location.reload()">Hacer otro pedido</button>
+  </div></div>`;
+  CART={};
+}
+
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+cargar();
+</script>
+</body>
+</html>

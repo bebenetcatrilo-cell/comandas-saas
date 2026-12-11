@@ -637,6 +637,16 @@
       <h2>🛵 Delivery</h2>
     </div>
     <div class="mv-body">
+      <div id="dvLinkCard" style="background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; margin-bottom:14px;">
+        <div style="font-weight:800; margin-bottom:4px;">🔗 Link para que tus clientes pidan solos</div>
+        <div class="s" style="font-size:12px; color:var(--ink-soft); margin-bottom:8px;">Compartilo por WhatsApp, Instagram o pegalo donde quieras.</div>
+        <div id="dvLink" style="font-size:13px; word-break:break-all; background:var(--bg); border:1px solid var(--line); border-radius:9px; padding:9px; margin-bottom:8px;"></div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-gold" onclick="copiarLinkPedido()">📋 Copiar</button>
+          <button class="btn btn-soft" onclick="compartirLinkPedido()">📤 Compartir</button>
+          <button class="btn btn-soft" onclick="verQR(linkPedido(), negocioNombre())">▦ Ver QR</button>
+        </div>
+      </div>
       <div id="dvBody"></div>
     </div>
     <div class="mv-actions"><button class="btn btn-gold" style="width:100%;" onclick="nuevoDelivery()">+ Nuevo delivery</button></div>
@@ -769,7 +779,7 @@ function aplicarTema(){
 }
 let roundAdds = {};              // productos agregados en esta ronda (para la comanda de cocina)
 let appConfig = { auto_comanda: true, consumo_pin: '' };  // opciones del sistema (tabla config)
-const APP_BUILD = "2026-12-11 · SaaS v5 (PIN 6 dig)";    // sello de versión (para chequear caché)
+const APP_BUILD = "2026-12-11 · SaaS v6 (autopedido)";    // sello de versión (para chequear caché)
 
 /* ===================================================================
    Init
@@ -1810,7 +1820,25 @@ function editStockItem(id){
 function goDelivery(){
   showView('deliveryView');
   setActiveMenu('delivery');
+  const el=document.getElementById('dvLink'); if(el) el.textContent=linkPedido();
   loadMesas();   // refresca y llama renderDeliveryList
+}
+function linkPedido(){
+  const slug=(CLIENTE && CLIENTE.slug) || '';
+  return location.origin + '/pedido/?l=' + encodeURIComponent(slug);
+}
+async function copiarLinkPedido(){
+  const url=linkPedido();
+  try{ await navigator.clipboard.writeText(url); toast('Link copiado'); }
+  catch(e){ const o=document.getElementById('dvLink'); if(o){ const r=document.createRange(); r.selectNode(o); const s=getSelection(); s.removeAllRanges(); s.addRange(r); } toast('Copiá el link marcado'); }
+}
+async function compartirLinkPedido(){
+  const url=linkPedido();
+  const titulo='Pedí en '+negocioNombre();
+  try{
+    if(navigator.share){ await navigator.share({title:titulo, text:titulo+' 🛵', url}); return; }
+    await navigator.clipboard.writeText(url); toast('Link copiado');
+  }catch(e){}
 }
 function renderDeliveryList(){
   const body=document.getElementById('dvBody');
