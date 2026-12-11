@@ -865,7 +865,7 @@ function aplicarColorMarca(color){
 }
 let roundAdds = {};              // productos agregados en esta ronda (para la comanda de cocina)
 let appConfig = { auto_comanda: true, consumo_pin: '' };  // opciones del sistema (tabla config)
-const APP_BUILD = "v23";  // 2026-12-11 (nota: iconos del menu lateral)
+const APP_BUILD = "v24";  // 2026-12-11 (nota: descargar .bat desde Opciones con clave)
 
 /* ===================================================================
    Init
@@ -945,6 +945,57 @@ function renderAyuda(q){
 function toggleAyuda(i){
   const a=document.getElementById('ayAns'+i), ar=document.getElementById('ayAr'+i);
   if(!a) return; const hidden=a.classList.toggle('hidden'); if(ar) ar.textContent = hidden ? '+' : '–';
+}
+
+/* ===================== Descargar .bat (estación de impresión) ===================== */
+async function descargarBat(){
+  const ov=document.createElement('div'); ov.className='ov';
+  ov.innerHTML=`<div class="modal">
+    <h3>Descargar estación de impresión</h3>
+    <p style="color:var(--ink-soft);font-size:13px;margin:0 0 10px;">Ingresá la clave para descargar el archivo .bat.</p>
+    <input id="_dbp" type="password" placeholder="Clave" style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:16px;">
+    <div class="login-err" id="_dberr" style="min-height:18px;"></div>
+    <div class="row" style="margin-top:8px;"><button class="btn btn-soft" id="_dbx">Cancelar</button><button class="btn btn-gold" id="_dbok">Descargar</button></div>
+  </div>`;
+  document.body.appendChild(ov);
+  const err=ov.querySelector('#_dberr');
+  ov.querySelector('#_dbx').onclick=()=>ov.remove();
+  ov.querySelector('#_dbok').onclick=async ()=>{
+    const pass=(ov.querySelector('#_dbp').value||'').trim();
+    if(!pass){ err.textContent='Ingresá la clave.'; return; }
+    const btn=ov.querySelector('#_dbok'); btn.disabled=true; btn.textContent='Verificando…';
+    try{
+      const { data, error } = await sb.rpc('verificar_clave_descarga', { p_pass: pass });
+      if(error) throw error;
+      if(data!==true){ err.textContent='Clave incorrecta.'; btn.disabled=false; btn.textContent='Descargar'; return; }
+      generarBat(); ov.remove(); toast('Descargando el .bat…');
+    }catch(e){ err.textContent='No se pudo verificar. Probá de nuevo.'; btn.disabled=false; btn.textContent='Descargar'; }
+  };
+  ov.querySelector('#_dbp').addEventListener('keydown',e=>{ if(e.key==='Enter') ov.querySelector('#_dbok').click(); });
+  ov.querySelector('#_dbp').focus();
+}
+function generarBat(){
+  const L=[
+    '@echo off',
+    'title Comandas - Estacion de impresion',
+    'rem Abre el sistema en modo impresion silenciosa (sin cartel).',
+    'rem Requisito: poner la impresora como PREDETERMINADA en Windows.',
+    'set "URL=https://comandas.bbnetsystem.com"',
+    'set "PROFILE=%LOCALAPPDATA%\\ComandasImpresion"',
+    'set "CHROME="',
+    'if exist "%ProgramFiles%\\Google\\Chrome\\Application\\chrome.exe" set "CHROME=%ProgramFiles%\\Google\\Chrome\\Application\\chrome.exe"',
+    'if exist "%ProgramFiles(x86)%\\Google\\Chrome\\Application\\chrome.exe" set "CHROME=%ProgramFiles(x86)%\\Google\\Chrome\\Application\\chrome.exe"',
+    'if exist "%LocalAppData%\\Google\\Chrome\\Application\\chrome.exe" set "CHROME=%LocalAppData%\\Google\\Chrome\\Application\\chrome.exe"',
+    'if "%CHROME%"=="" ( echo No se encontro Google Chrome. Instalalo o abri el sistema desde Chrome. & pause & exit /b )',
+    'start "" "%CHROME%" --kiosk-printing --user-data-dir="%PROFILE%" --new-window "%URL%"',
+    'exit /b'
+  ];
+  const blob=new Blob([L.join('\r\n')], {type:'application/octet-stream'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='Comandas - Estacion de impresion.bat';
+  document.body.appendChild(a); a.click();
+  setTimeout(()=>{ try{ URL.revokeObjectURL(a.href); }catch(_){}; a.remove(); }, 1200);
 }
 
 /* ===================== PWA + experiencia celular ===================== */
@@ -1462,6 +1513,9 @@ function abrirOpciones(){
     <hr style="border:none;border-top:1px solid var(--line);margin:14px 0;">
     <button class="btn btn-soft" id="_testprn" style="width:100%;">🖨️ Probar impresión Sunmi</button>
     <p style="margin:8px 0 0;color:var(--ink-soft);font-size:12.5px;">Imprime un ticket de prueba en la <b>impresora interna</b>. Solo funciona abriendo el sistema desde la <b>app de la Sunmi</b>.</p>
+    <hr style="border:none;border-top:1px solid var(--line);margin:14px 0;">
+    <button class="btn btn-soft" id="_dlbat" style="width:100%;">⬇️ Descargar estación de impresión (.bat)</button>
+    <p style="margin:8px 0 0;color:var(--ink-soft);font-size:12.5px;">Para la PC del mostrador: hace que imprima <b>sin el cartel</b>. Se descarga con una clave (pedísela al administrador).</p>
     <div class="row" style="margin-top:16px; margin-bottom:34px;"><button class="btn btn-soft" id="_x">Volver</button><button class="btn btn-gold" id="_s">Guardar</button></div>`;
   let nuevoLogo=undefined; // undefined=no cambia, ''=quitar, dataURL=nuevo
   ov.querySelector('#_logoFile').onchange=(ev)=>{
@@ -1551,6 +1605,7 @@ function abrirOpciones(){
     }
     alert(msg);
   };
+  ov.querySelector('#_dlbat').onclick = descargarBat;
   ov.querySelector('#_s').onclick=async ()=>{
     const v=ov.querySelector('#_auto').checked;
     const prn=ov.querySelector('#_prn').checked;
