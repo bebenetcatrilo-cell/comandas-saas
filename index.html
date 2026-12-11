@@ -865,7 +865,7 @@ function aplicarColorMarca(color){
 }
 let roundAdds = {};              // productos agregados en esta ronda (para la comanda de cocina)
 let appConfig = { auto_comanda: true, consumo_pin: '' };  // opciones del sistema (tabla config)
-const APP_BUILD = "v27";  // 2026-12-11 (nota: logo del ticket en negro para termica)
+const APP_BUILD = "v28";  // 2026-12-11 (nota: bat crea acceso directo con icono)
 
 /* ===================================================================
    Init
@@ -978,9 +978,13 @@ function generarBat(){
   const L=[
     '@echo off',
     'title Comandas - Estacion de impresion',
-    'rem Cierra Chrome y lo reabre en modo impresion silenciosa (sin cartel),',
-    'rem con tu sesion normal (no pide login de nuevo).',
+    'rem 1a vez: se instala y crea un acceso directo en el Escritorio con el icono de Comandas.',
     'rem Requisito: poner la impresora termica como PREDETERMINADA en Windows.',
+    'set "DIR=%LOCALAPPDATA%\\ComandasImpresion"',
+    'if not exist "%DIR%" mkdir "%DIR%" >nul 2>&1',
+    'copy /Y "%~f0" "%DIR%\\Comandas-Impresion.bat" >nul 2>&1',
+    'if not exist "%DIR%\\comandas.ico" powershell -NoProfile -Command "try{ Invoke-WebRequest -UseBasicParsing -Uri \'https://comandas.bbnetsystem.com/comandas.ico\' -OutFile \'%DIR%\\comandas.ico\' }catch{}" >nul 2>&1',
+    'if not exist "%USERPROFILE%\\Desktop\\Comandas Impresion.lnk" powershell -NoProfile -Command "$s=(New-Object -COM WScript.Shell).CreateShortcut([Environment]::GetFolderPath(\'Desktop\')+\'\\Comandas Impresion.lnk\'); $s.TargetPath=\'%DIR%\\Comandas-Impresion.bat\'; $s.IconLocation=\'%DIR%\\comandas.ico\'; $s.WorkingDirectory=\'%DIR%\'; $s.WindowStyle=7; $s.Save()" >nul 2>&1',
     'taskkill /IM chrome.exe /F >nul 2>&1',
     'timeout /t 1 /nobreak >nul',
     'set "URL=https://comandas.bbnetsystem.com"',
