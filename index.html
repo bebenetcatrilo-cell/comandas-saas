@@ -366,7 +366,7 @@
     #sidebar{transform:none; box-shadow:none;}
     #sideOverlay{display:none;}
     body.logged #app{margin-left:236px;}
-    body.logged .mv-actions, body.logged .pv-foot, body.logged .adm-add, body.logged .cj-add{left:236px;}
+    body.logged .mv-actions, body.logged .pv-foot, body.logged .adm-add, body.logged .cj-add{left:236px; right:0; margin-left:0; margin-right:auto;}
     .menu-btn{display:none;}
   }
 
@@ -829,7 +829,7 @@ function aplicarColorMarca(color){
 }
 let roundAdds = {};              // productos agregados en esta ronda (para la comanda de cocina)
 let appConfig = { auto_comanda: true, consumo_pin: '' };  // opciones del sistema (tabla config)
-const APP_BUILD = "v14";  // 2026-12-11 (nota interna: opciones pantalla, menu compacto, fix logo)    // sello de versión (para chequear caché)
+const APP_BUILD = "v15";  // 2026-12-11 (nota: alinear botones inferiores en PC)
 
 /* ===================================================================
    Init
