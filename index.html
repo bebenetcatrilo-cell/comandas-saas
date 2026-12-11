@@ -194,7 +194,7 @@
 
   /* ===================== MODAL ===================== */
   .ov{position:fixed; inset:0; background:rgba(0,0,0,.62); display:flex; align-items:center; justify-content:center; padding:24px; z-index:50;}
-  .modal{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); box-shadow:0 22px 60px rgba(0,0,0,.4); padding:22px; width:100%; max-width:340px;}
+  .modal{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); box-shadow:0 22px 60px rgba(0,0,0,.4); padding:22px; width:100%; max-width:340px; max-height:90vh; overflow-y:auto; -webkit-overflow-scrolling:touch;}
   body.tema-wikend .modal{background:#241B36; border-color:rgba(255,107,37,.45); box-shadow:0 26px 70px rgba(0,0,0,.75), 0 0 0 1px rgba(255,107,37,.18);}
   .modal-prod{max-width:440px; max-height:94vh; overflow:auto; padding:16px 16px 14px;}
   .modal-prod h3{margin:0 0 10px;}
@@ -781,7 +781,7 @@ function aplicarTema(){
 }
 let roundAdds = {};              // productos agregados en esta ronda (para la comanda de cocina)
 let appConfig = { auto_comanda: true, consumo_pin: '' };  // opciones del sistema (tabla config)
-const APP_BUILD = "2026-12-11 · SaaS v9 (reimprimir a la cola)";    // sello de versión (para chequear caché)
+const APP_BUILD = "2026-12-11 · SaaS v10 (scroll opciones)";    // sello de versión (para chequear caché)
 
 /* ===================================================================
    Init
