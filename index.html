@@ -781,7 +781,7 @@ function aplicarTema(){
 }
 let roundAdds = {};              // productos agregados en esta ronda (para la comanda de cocina)
 let appConfig = { auto_comanda: true, consumo_pin: '' };  // opciones del sistema (tabla config)
-const APP_BUILD = "2026-12-11 · SaaS v8 (logo propio)";    // sello de versión (para chequear caché)
+const APP_BUILD = "2026-12-11 · SaaS v9 (reimprimir a la cola)";    // sello de versión (para chequear caché)
 
 /* ===================================================================
    Init
@@ -2678,10 +2678,18 @@ function printNow(){
   });
 }
 function printTicket(d){
-  // Si corre dentro de la app Sunmi, imprime en la térmica interna.
+  // 1) Si corre dentro de la app Sunmi, imprime en la térmica interna.
   if(imprimirTicketSunmi(d)) return;
-  document.getElementById('printArea').innerHTML = buildTicket(d);
-  printNow();
+  // 2) Si ESTE dispositivo es la estación (la compu del mostrador), imprime acá.
+  if(esImpresoraEsteDispositivo()){
+    document.getElementById('printArea').innerHTML = buildTicket(d);
+    printNow();
+    return;
+  }
+  // 3) Si no (ej: celu de un mozo), lo manda a la cola para que lo imprima el mostrador.
+  const dd = Object.assign({}, d, { fecha: (d.fecha instanceof Date ? d.fecha.toISOString() : d.fecha) });
+  enqueuePrint('ticket', dd);
+  toast('Ticket enviado a la impresora del mostrador.');
 }
 
 /* ===== Impresión en la Sunmi (cuando el sistema corre dentro de la app APK) ===== */
