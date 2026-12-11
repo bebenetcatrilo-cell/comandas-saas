@@ -1,0 +1,29 @@
+name: Deploy a DonWeb (FTP)
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Traer el codigo
+        uses: actions/checkout@v4
+
+      - name: Subir por FTP a DonWeb
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          # Carpeta del subdominio en DonWeb. Si tu subdominio apunta a
+          # una carpeta distinta, cambiala aca (ej: ./public_html/comandas/).
+          server-dir: ${{ secrets.FTP_DIR }}
+          # No subir estos archivos/carpetas al hosting:
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/.github/**
+            README.md
