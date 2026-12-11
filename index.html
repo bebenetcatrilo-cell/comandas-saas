@@ -8,8 +8,10 @@
 <meta http-equiv="Expires" content="0">
 <title>Comandas</title>
 <link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=21">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=21">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=21">
+<link rel="shortcut icon" href="favicon-32.png?v=21">
 <meta name="theme-color" content="#101014">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -862,7 +864,7 @@ function aplicarColorMarca(color){
 }
 let roundAdds = {};              // productos agregados en esta ronda (para la comanda de cocina)
 let appConfig = { auto_comanda: true, consumo_pin: '' };  // opciones del sistema (tabla config)
-const APP_BUILD = "v21";  // 2026-12-11 (nota: nuevo icono de app Comandas)
+const APP_BUILD = "v22";  // 2026-12-11 (nota: favicon versionado para refrescar pestana)
 
 /* ===================================================================
    Init
