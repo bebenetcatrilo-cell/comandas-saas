@@ -18,6 +18,8 @@ jobs:
           server: ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
           # Carpeta del subdominio en DonWeb. Si tu subdominio apunta a
           # una carpeta distinta, cambiala aca (ej: ./public_html/comandas/).
           server-dir: ${{ secrets.FTP_DIR }}
