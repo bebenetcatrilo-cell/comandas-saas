@@ -781,7 +781,7 @@ function aplicarTema(){
 }
 let roundAdds = {};              // productos agregados en esta ronda (para la comanda de cocina)
 let appConfig = { auto_comanda: true, consumo_pin: '' };  // opciones del sistema (tabla config)
-const APP_BUILD = "2026-12-11 · SaaS v7 (tel/whatsapp)";    // sello de versión (para chequear caché)
+const APP_BUILD = "2026-12-11 · SaaS v8 (logo propio)";    // sello de versión (para chequear caché)
 
 /* ===================================================================
    Init
@@ -1225,11 +1225,40 @@ function abrirOpciones(){
     <input id="_cpin" inputmode="numeric" autocomplete="off" maxlength="12" value="${esc(appConfig.consumo_pin||'')}" placeholder="Vacío = sin clave" style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:16px;">
     <p style="margin:8px 0 0;color:var(--ink-soft);font-size:12.5px;">Si ponés una clave, el sistema la pide antes de cobrar un <b>Consumo personal</b>, así no lo hace cualquiera. Dejala vacía para no pedir clave.</p>
     <hr style="border:none;border-top:1px solid var(--line);margin:14px 0;">
+    <label style="display:block;font-weight:600;margin-bottom:6px;">🖼️ Logo del local</label>
+    <div id="_logoPrev" style="text-align:center;margin-bottom:8px;">${CLIENTE&&CLIENTE.logo?`<img src="${CLIENTE.logo}" style="max-width:150px;max-height:90px;border-radius:8px;">`:'<span style="color:var(--ink-soft);font-size:13px;">Sin logo cargado</span>'}</div>
+    <input id="_logoFile" type="file" accept="image/*" style="width:100%;font-size:14px;color:var(--ink-soft);">
+    <button class="btn btn-soft" id="_logoDel" style="width:100%;margin-top:8px;">Quitar logo</button>
+    <p style="margin:8px 0 0;color:var(--ink-soft);font-size:12.5px;">Aparece en el login, arriba de la pantalla, en los tickets y en tu link de pedido. Mejor una imagen cuadrada o apaisada, con fondo claro o transparente.</p>
+    <hr style="border:none;border-top:1px solid var(--line);margin:14px 0;">
     <button class="btn btn-soft" id="_testprn" style="width:100%;">🖨️ Probar impresión Sunmi</button>
     <p style="margin:8px 0 0;color:var(--ink-soft);font-size:12.5px;">Imprime un ticket de prueba en la <b>impresora interna</b>. Solo funciona abriendo el sistema desde la <b>app de la Sunmi</b>.</p>
     <div class="row" style="margin-top:14px;"><button class="btn btn-soft" id="_x">Cerrar</button><button class="btn btn-gold" id="_s">Guardar</button></div>
   </div>`;
   document.body.appendChild(ov);
+  let nuevoLogo=undefined; // undefined=no cambia, ''=quitar, dataURL=nuevo
+  ov.querySelector('#_logoFile').onchange=(ev)=>{
+    const f=ev.target.files && ev.target.files[0]; if(!f) return;
+    const rd=new FileReader();
+    rd.onload=()=>{
+      const img=new Image();
+      img.onload=()=>{
+        const max=360; let w=img.width, h=img.height;
+        if(w>max){ h=Math.round(h*max/w); w=max; }
+        if(h>max){ w=Math.round(w*max/h); h=max; }
+        const cv=document.createElement('canvas'); cv.width=w; cv.height=h;
+        cv.getContext('2d').drawImage(img,0,0,w,h);
+        nuevoLogo=cv.toDataURL('image/png');
+        ov.querySelector('#_logoPrev').innerHTML='<img src="'+nuevoLogo+'" style="max-width:150px;max-height:90px;border-radius:8px;">';
+      };
+      img.src=rd.result;
+    };
+    rd.readAsDataURL(f);
+  };
+  ov.querySelector('#_logoDel').onclick=()=>{
+    nuevoLogo=''; ov.querySelector('#_logoPrev').innerHTML='<span style="color:var(--ink-soft);font-size:13px;">Sin logo</span>';
+    ov.querySelector('#_logoFile').value='';
+  };
   ov.querySelector('#_x').onclick=()=>ov.remove();
   ov.querySelector('#_testprn').onclick=()=>{
     let msg;
@@ -1261,6 +1290,13 @@ function abrirOpciones(){
       await sb.from('config').upsert({clave:'consumo_pin', valor: cpin});
       appConfig.consumo_pin=cpin;
       appConfig.auto_comanda=v;
+      if(nuevoLogo!==undefined && CLIENTE){
+        const {error:eLogo}=await sb.from('clientes').update({logo: nuevoLogo||null}).eq('id', CLIENTE.id);
+        if(eLogo) throw eLogo;
+        CLIENTE.logo = nuevoLogo||'';
+        try{ aplicarMarca(); }catch(e){}
+        try{ prepararLogoTermica(); }catch(e){}
+      }
       try{
         if(prn){ localStorage.setItem('tw_printer','1'); autoPrint=true; startPrinter(); }
         else { localStorage.removeItem('tw_printer'); stopPrinter(); }
