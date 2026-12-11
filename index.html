@@ -356,6 +356,7 @@
   .sb-item:active{background:rgba(255,255,255,.07);}
   .sb-item.active{background:var(--gold); color:#33231A; font-weight:600;}
   .sb-ico{font-size:17px; width:20px; text-align:center;}
+  .sb-ico-img{width:24px; height:24px; object-fit:contain; flex:0 0 auto;}
   .sb-foot{padding:6px 12px 10px; border-top:1px solid rgba(255,255,255,.1);}
   .sb-user{font-size:12.5px; color:rgba(245,238,225,.7); padding:4px 14px 5px;}
   .sb-user small{display:block; color:rgba(245,238,225,.45); font-size:11px; text-transform:uppercase; letter-spacing:.05em;}
@@ -864,7 +865,7 @@ function aplicarColorMarca(color){
 }
 let roundAdds = {};              // productos agregados en esta ronda (para la comanda de cocina)
 let appConfig = { auto_comanda: true, consumo_pin: '' };  // opciones del sistema (tabla config)
-const APP_BUILD = "v22";  // 2026-12-11 (nota: favicon versionado para refrescar pestana)
+const APP_BUILD = "v23";  // 2026-12-11 (nota: iconos del menu lateral)
 
 /* ===================================================================
    Init
@@ -1385,7 +1386,7 @@ function renderSidebar(){
     {k:'ayuda', t:'Ayuda', i:'❓', show:true}
   ];
   document.getElementById('sbNav').innerHTML = items.filter(x=>x.show).map(x=>
-    `<button class="sb-item" data-k="${x.k}" onclick="navTo('${x.k}')"><span class="sb-ico">${x.i}</span>${x.t}</button>`).join('');
+    `<button class="sb-item" data-k="${x.k}" onclick="navTo('${x.k}')"><img class="sb-ico sb-ico-img" src="ic/ic-${x.k}.png?v=22" alt=""><span>${x.t}</span></button>`).join('');
   document.getElementById('sbFoot').innerHTML =
     `<div class="sb-user">${esc(currentUser.nombre)}<small>${sa?'Superadmin':'Mozo'}</small></div>
      <button class="sb-item mob-only" onclick="toggleTema()"><span class="sb-ico">🌗</span><span id="temaBtnLbl">Modo día</span></button>
