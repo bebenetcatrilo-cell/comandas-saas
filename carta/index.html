@@ -36,6 +36,7 @@
   .barra a{display:block; max-width:640px; margin:0 auto; text-align:center; text-decoration:none; background:var(--brand); color:#fff; font-weight:800; font-size:17px; border-radius:14px; padding:15px;}
   .foot{text-align:center; font-size:11px; color:var(--ink-soft); opacity:.6; padding:18px;}
   /* cuando hay fondo propio del local, pinta toda la carta */
+  #bgLayer{position:fixed; inset:0; z-index:-1; background-color:#0c0c10; background-size:cover; background-position:center center; background-repeat:no-repeat;}
   body.con-fondo{ background-color:#0c0c10; }
   body.con-fondo header.top{ background:transparent !important; }
   body.con-fondo .item{ border-bottom-color:rgba(255,255,255,.12); }
@@ -44,6 +45,7 @@
 </style>
 </head>
 <body>
+<div id="bgLayer"></div>
 <div class="wrap">
   <header class="top" id="top" style="display:none;">
     <img class="logo" id="hLogo" style="display:none;">
@@ -88,11 +90,9 @@ async function cargar(){
     if(L.logo){ const l=document.getElementById('hLogo'); l.src=L.logo; l.style.display='block'; }
     const top=document.getElementById('top');
     if(L.fondo_carta){
-      // el fondo pinta TODA la carta (con velo oscuro para que se lea)
-      document.body.style.backgroundImage = "linear-gradient(rgba(12,12,16,.42), rgba(12,12,16,.66)), url('"+L.fondo_carta+"')";
-      document.body.style.backgroundSize = "cover";
-      document.body.style.backgroundPosition = "center";
-      document.body.style.backgroundAttachment = "fixed";
+      // capa de fondo fija y centrada (no deforma la imagen)
+      const bg=document.getElementById('bgLayer');
+      bg.style.backgroundImage = "linear-gradient(rgba(12,12,16,.42), rgba(12,12,16,.66)), url('"+L.fondo_carta+"')";
       document.body.classList.add('con-fondo');
       top.classList.add('has-fondo');
     }
