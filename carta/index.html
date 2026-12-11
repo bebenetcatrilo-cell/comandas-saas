@@ -39,8 +39,8 @@
   body.con-fondo{ background-color:#0c0c10; }
   body.con-fondo header.top{ background:transparent !important; }
   body.con-fondo .item{ border-bottom-color:rgba(255,255,255,.12); }
-  body.con-fondo .cat, body.con-fondo .item .nom{ text-shadow:0 1px 7px rgba(0,0,0,.75); }
-  body.con-fondo .item .desc{ color:#d4d4dc; text-shadow:0 1px 5px rgba(0,0,0,.7); }
+  body.con-fondo .cat, body.con-fondo .item .nom, body.con-fondo .item .precio{ text-shadow:0 1px 3px rgba(0,0,0,.9), 0 0 10px rgba(0,0,0,.6); }
+  body.con-fondo .item .desc{ color:#e6e6ec; text-shadow:0 1px 3px rgba(0,0,0,.9); }
 </style>
 </head>
 <body>
@@ -89,7 +89,7 @@ async function cargar(){
     const top=document.getElementById('top');
     if(L.fondo_carta){
       // el fondo pinta TODA la carta (con velo oscuro para que se lea)
-      document.body.style.backgroundImage = "linear-gradient(rgba(12,12,16,.84), rgba(12,12,16,.93)), url('"+L.fondo_carta+"')";
+      document.body.style.backgroundImage = "linear-gradient(rgba(12,12,16,.42), rgba(12,12,16,.66)), url('"+L.fondo_carta+"')";
       document.body.style.backgroundSize = "cover";
       document.body.style.backgroundPosition = "center";
       document.body.style.backgroundAttachment = "fixed";
