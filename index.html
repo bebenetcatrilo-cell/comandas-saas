@@ -808,7 +808,7 @@ let negocioActual = 'wikend'; // 'tardecita' | 'wikend' (lo define la caja)
 function negocioNombre(n){ return (CLIENTE && CLIENTE.nombre) || 'Comandas'; }
 function logoCliente(){ return (CLIENTE && CLIENTE.logo) || ''; }
 function direccionCliente(){ return (CLIENTE && CLIENTE.direccion) || ''; }
-function prodEnNegocio(p){ const n=p.negocio||'tardecita'; return n==='ambos' || n===negocioActual; }
+function prodEnNegocio(p){ return true; } // SaaS: cada local es un solo negocio (aislado por cliente_id)
 function modoTema(){ try{ return localStorage.getItem('tema_modo')||'noche'; }catch(e){ return 'noche'; } }
 function aplicarTema(){
   const noche = modoTema()!=='dia';
@@ -846,7 +846,7 @@ function aplicarColorMarca(color){
 }
 let roundAdds = {};              // productos agregados en esta ronda (para la comanda de cocina)
 let appConfig = { auto_comanda: true, consumo_pin: '' };  // opciones del sistema (tabla config)
-const APP_BUILD = "v17";  // 2026-12-11 (nota: ayuda con buscador + no mostrar instalar si ya instalada)
+const APP_BUILD = "v18";  // 2026-12-11 (nota: neutralizar filtro negocio en productos)
 
 /* ===================================================================
    Init
