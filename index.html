@@ -534,7 +534,7 @@
           <label class="adm-l">Color<input id="acColor" class="adm-i" type="color" value="#FF6B25" style="height:44px; padding:4px;"></label>
           <label class="adm-l">Usuario / email (login del local)<input id="acEmail" class="adm-i" type="email" placeholder="local@bbnetsystem.com"></label>
           <label class="adm-l">Clave del local<input id="acPass" class="adm-i" placeholder="clave"></label>
-          <label class="adm-l">PIN del dueño (6 díg.)<input id="acPin" class="adm-i" inputmode="numeric" placeholder="1234"></label>
+          <label class="adm-l">PIN del dueño (6 dígitos)<input id="acPin" class="adm-i" inputmode="numeric" maxlength="6" placeholder="123456"></label>
           <label class="adm-l">Vence el<input id="acVence" class="adm-i" type="date"></label>
           <label class="adm-l">Plan
             <select id="acPlan" class="adm-i">
@@ -570,7 +570,7 @@
           <label class="adm-l" style="grid-column:1 / -1;">Dirección (sale en el ticket)<input id="aeDir" class="adm-i" placeholder="Calle 123, Localidad"></label>
           <label class="adm-l" style="grid-column:1 / -1;">Usuario / email (login del local)<input id="aeEmail" class="adm-i" type="email"></label>
           <label class="adm-l">Nueva clave <span style="opacity:.6">(vacío = no cambia)</span><input id="aePass" class="adm-i" placeholder="dejar vacío"></label>
-          <label class="adm-l">Nuevo PIN del dueño <span style="opacity:.6">(vacío = no cambia)</span><input id="aePin" class="adm-i" inputmode="numeric" placeholder="dejar vacío"></label>
+          <label class="adm-l">Nuevo PIN del dueño (6 díg.) <span style="opacity:.6">(vacío = no cambia)</span><input id="aePin" class="adm-i" inputmode="numeric" maxlength="6" placeholder="dejar vacío"></label>
         </div>
         <div style="display:flex; gap:10px; margin-top:12px;">
           <button class="btn btn-gold" id="aeGuardar" onclick="guardarEdicion()">Guardar cambios</button>
@@ -769,7 +769,7 @@ function aplicarTema(){
 }
 let roundAdds = {};              // productos agregados en esta ronda (para la comanda de cocina)
 let appConfig = { auto_comanda: true, consumo_pin: '' };  // opciones del sistema (tabla config)
-const APP_BUILD = "2026-12-11 · SaaS v4 (sesion local persistente)";    // sello de versión (para chequear caché)
+const APP_BUILD = "2026-12-11 · SaaS v5 (PIN 6 dig)";    // sello de versión (para chequear caché)
 
 /* ===================================================================
    Init
@@ -961,6 +961,7 @@ async function guardarEdicion(){
   const pass=(document.getElementById('aePass').value||'').trim();
   const pin=(document.getElementById('aePin').value||'').trim();
   if(!id || !nombre){ msg.style.color='#e46a6a'; msg.textContent='Falta el nombre.'; return; }
+  if(pin && !/^\d{6}$/.test(pin)){ msg.style.color='#e46a6a'; msg.textContent='El PIN tiene que ser de 6 dígitos.'; return; }
   const btn=document.getElementById('aeGuardar'); btn.disabled=true; btn.textContent='Guardando…';
   try{
     const { error } = await sb.rpc('admin_guardar_cliente', {
@@ -991,6 +992,7 @@ async function crearClienteAdmin(){
   const vence=document.getElementById('acVence').value||null;
   const dir=(document.getElementById('acDir').value||'').trim();
   if(!nombre||!email||!pass||!pin){ msg.style.color='#e46a6a'; msg.textContent='Completá nombre, email, clave y PIN.'; return; }
+  if(!/^\d{6}$/.test(pin)){ msg.style.color='#e46a6a'; msg.textContent='El PIN tiene que ser de 6 dígitos.'; return; }
   const btn=document.getElementById('acCrear'); btn.disabled=true; btn.textContent='Creando…';
   try{
     const { data, error } = await sb.rpc('admin_crear_cliente', {
