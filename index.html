@@ -865,7 +865,7 @@ function aplicarColorMarca(color){
 }
 let roundAdds = {};              // productos agregados en esta ronda (para la comanda de cocina)
 let appConfig = { auto_comanda: true, consumo_pin: '' };  // opciones del sistema (tabla config)
-const APP_BUILD = "v28";  // 2026-12-11 (nota: bat crea acceso directo con icono)
+const APP_BUILD = "v29";  // 2026-12-11 (nota: bat abre en modo app --app)
 
 /* ===================================================================
    Init
@@ -993,7 +993,7 @@ function generarBat(){
     'if exist "%ProgramFiles(x86)%\\Google\\Chrome\\Application\\chrome.exe" set "CHROME=%ProgramFiles(x86)%\\Google\\Chrome\\Application\\chrome.exe"',
     'if exist "%LocalAppData%\\Google\\Chrome\\Application\\chrome.exe" set "CHROME=%LocalAppData%\\Google\\Chrome\\Application\\chrome.exe"',
     'if "%CHROME%"=="" ( echo No se encontro Google Chrome. Instalalo o abri el sistema desde Chrome. & pause & exit /b )',
-    'start "" "%CHROME%" --kiosk-printing --new-window "%URL%"',
+    'start "" "%CHROME%" --kiosk-printing --app="%URL%"',
     'exit /b'
   ];
   const blob=new Blob([L.join('\r\n')], {type:'application/octet-stream'});
