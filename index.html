@@ -346,16 +346,16 @@
            z-index:60; box-shadow:6px 0 24px rgba(0,0,0,.18);}
   body.logged #sidebar{display:flex;}
   #sidebar.open{transform:none;}
-  .sb-brand{font-family:"Caveat",cursive; font-size:30px; color:var(--gold); padding:22px 20px 14px; line-height:1;}
-  .sb-brand small{display:block; font-family:"Fraunces",serif; font-size:11px; letter-spacing:.26em; text-transform:uppercase; color:rgba(245,238,225,.5); margin-top:4px;}
-  .sb-nav{flex:1; padding:8px 12px; display:flex; flex-direction:column; gap:2px; overflow-y:auto;}
-  .sb-item{display:flex; align-items:center; gap:12px; width:100%; padding:13px 14px; border-radius:10px;
-           font-size:15px; font-weight:500; color:rgba(245,238,225,.85); text-align:left; transition:background .15s;}
+  .sb-brand{font-family:"Caveat",cursive; font-size:26px; color:var(--gold); padding:14px 20px 8px; line-height:1;}
+  .sb-brand small{display:block; font-family:"Fraunces",serif; font-size:10px; letter-spacing:.26em; text-transform:uppercase; color:rgba(245,238,225,.5); margin-top:3px;}
+  .sb-nav{flex:1; padding:6px 12px; display:flex; flex-direction:column; gap:1px; overflow-y:auto;}
+  .sb-item{display:flex; align-items:center; gap:11px; width:100%; padding:9px 13px; border-radius:9px;
+           font-size:14.5px; font-weight:500; color:rgba(245,238,225,.85); text-align:left; transition:background .15s;}
   .sb-item:active{background:rgba(255,255,255,.07);}
   .sb-item.active{background:var(--gold); color:#33231A; font-weight:600;}
-  .sb-ico{font-size:18px; width:22px; text-align:center;}
-  .sb-foot{padding:10px 12px 14px; border-top:1px solid rgba(255,255,255,.1);}
-  .sb-user{font-size:13px; color:rgba(245,238,225,.7); padding:6px 14px 8px;}
+  .sb-ico{font-size:17px; width:20px; text-align:center;}
+  .sb-foot{padding:6px 12px 10px; border-top:1px solid rgba(255,255,255,.1);}
+  .sb-user{font-size:12.5px; color:rgba(245,238,225,.7); padding:4px 14px 5px;}
   .sb-user small{display:block; color:rgba(245,238,225,.45); font-size:11px; text-transform:uppercase; letter-spacing:.05em;}
   #sideOverlay{position:fixed; inset:0; background:rgba(45,24,16,.5); opacity:0; pointer-events:none; transition:.25s; z-index:55;}
   #sideOverlay.open{opacity:1; pointer-events:auto;}
@@ -656,6 +656,17 @@
     <div class="mv-actions"><button class="btn btn-gold" style="width:100%;" onclick="nuevoDelivery()">+ Nuevo delivery</button></div>
   </section>
 
+  <!-- OPCIONES -->
+  <section id="opcionesView" class="hidden">
+    <div class="mv-head">
+      <button class="icon-btn" onclick="goMesas()">←</button>
+      <h2>🛠 Opciones</h2>
+    </div>
+    <div class="mv-body">
+      <div id="opcForm" style="max-width:560px; margin:0 auto;"></div>
+    </div>
+  </section>
+
   <!-- STOCK COCINA -->
   <section id="stockView" class="hidden">
     <div class="mv-head">
@@ -812,7 +823,7 @@ function aplicarColorMarca(color){
 }
 let roundAdds = {};              // productos agregados en esta ronda (para la comanda de cocina)
 let appConfig = { auto_comanda: true, consumo_pin: '' };  // opciones del sistema (tabla config)
-const APP_BUILD = "2026-12-11 · SaaS v12 (fullscreen+fondo+halo)";    // sello de versión (para chequear caché)
+const APP_BUILD = "2026-12-11 · SaaS v13 (opciones pantalla + menu compacto)";    // sello de versión (para chequear caché)
 
 /* ===================================================================
    Init
@@ -1190,8 +1201,8 @@ async function submitPin(){
    Navegación
    =================================================================== */
 function showView(id){
-  ['login','mesasView','mesaView','deliveryView','stockView','prodView','adminView','cajaView','pantallaView','printStationView'].forEach(s=>{
-    document.getElementById(s).classList.toggle('hidden', s!==id);
+  ['login','mesasView','mesaView','deliveryView','stockView','prodView','adminView','cajaView','pantallaView','printStationView','opcionesView'].forEach(s=>{
+    const el=document.getElementById(s); if(el) el.classList.toggle('hidden', s!==id);
   });
 }
 
@@ -1248,10 +1259,10 @@ async function loadConfig(){
 }
 
 function abrirOpciones(){
-  const ov=document.createElement('div'); ov.className='ov';
+  showView('opcionesView'); setActiveMenu('opciones'); closeSidebar();
   let esImpresora=false; try{ esImpresora = localStorage.getItem('tw_printer')==='1'; }catch(e){}
-  ov.innerHTML=`<div class="modal">
-    <h3>Opciones</h3>
+  const ov=document.getElementById('opcForm');
+  ov.innerHTML=`
     <label class="chk"><input id="_auto" type="checkbox" ${appConfig.auto_comanda?'checked':''}> Imprimir comanda automáticamente al cargar productos</label>
     <p style="margin:8px 0 14px;color:var(--ink-soft);font-size:12.5px;">Si está activo, cuando una moza confirma un pedido la comanda se manda sola a la cocina, sin tener que tildar nada.</p>
     <label class="chk"><input id="_prn" type="checkbox" ${esImpresora?'checked':''}> Imprimir en ESTA compu (estación de impresión)</label>
@@ -1279,9 +1290,7 @@ function abrirOpciones(){
     <hr style="border:none;border-top:1px solid var(--line);margin:14px 0;">
     <button class="btn btn-soft" id="_testprn" style="width:100%;">🖨️ Probar impresión Sunmi</button>
     <p style="margin:8px 0 0;color:var(--ink-soft);font-size:12.5px;">Imprime un ticket de prueba en la <b>impresora interna</b>. Solo funciona abriendo el sistema desde la <b>app de la Sunmi</b>.</p>
-    <div class="row" style="margin-top:14px;"><button class="btn btn-soft" id="_x">Cerrar</button><button class="btn btn-gold" id="_s">Guardar</button></div>
-  </div>`;
-  document.body.appendChild(ov);
+    <div class="row" style="margin-top:16px; margin-bottom:34px;"><button class="btn btn-soft" id="_x">Volver</button><button class="btn btn-gold" id="_s">Guardar</button></div>`;
   let nuevoLogo=undefined; // undefined=no cambia, ''=quitar, dataURL=nuevo
   ov.querySelector('#_logoFile').onchange=(ev)=>{
     const f=ev.target.files && ev.target.files[0]; if(!f) return;
@@ -1327,7 +1336,7 @@ function abrirOpciones(){
     nuevoFondo=''; ov.querySelector('#_fondoPrev').innerHTML='<span style="color:var(--ink-soft);font-size:13px;">Sin fondo</span>';
     ov.querySelector('#_fondoFile').value='';
   };
-  ov.querySelector('#_x').onclick=()=>ov.remove();
+  ov.querySelector('#_x').onclick=()=>goMesas();
   ov.querySelector('#_testprn').onclick=()=>{
     let msg;
     const wp = window.WikPrinter;
@@ -1381,7 +1390,7 @@ function abrirOpciones(){
         if(prn){ localStorage.setItem('tw_printer','1'); autoPrint=true; startPrinter(); }
         else { localStorage.removeItem('tw_printer'); stopPrinter(); }
       }catch(e){ console.error('localStorage', e); }
-      ov.remove(); toast('Opciones guardadas.');
+      toast('Opciones guardadas.'); goMesas();
     }catch(e){ toast('No se pudo guardar (¿corriste el SQL de config?).'); console.error(e); }
   };
 }
