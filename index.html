@@ -45,16 +45,18 @@
   body.tema-wikend .pay-opt{ background:#2A2A33; border:1px solid #3E3E4A; }
   body.tema-wikend .login-logo{ width:210px; filter:drop-shadow(0 0 26px rgba(255,107,37,.45)); }
   body.tema-wikend #login{ background:radial-gradient(60% 42% at 50% 30%, rgba(255,107,37,.16), transparent 70%); }
-  body.tema-wikend .btn-gold{ box-shadow:0 4px 18px rgba(255,107,37,.45); }
-  body.tema-wikend .seg button.active{ box-shadow:0 3px 14px rgba(255,107,37,.45); }
-  body.tema-wikend .chip.active{ box-shadow:0 3px 12px rgba(255,107,37,.4); }
-  body.tema-wikend .sb-item.active{ color:#fff; box-shadow:0 3px 16px rgba(255,107,37,.55); }
-  body.tema-wikend .mesa.ocupada, body.tema-wikend .gcard.ocupada{ box-shadow:0 4px 16px rgba(255,138,77,.4); }
+  body.tema-wikend .btn-gold{ box-shadow:0 2px 10px rgba(0,0,0,.25), 0 0 16px rgba(255,255,255,.14); }
+  body.tema-wikend .seg button.active{ box-shadow:0 0 12px rgba(255,255,255,.12); }
+  body.tema-wikend .chip.active{ box-shadow:0 0 12px rgba(255,255,255,.12); }
+  body.tema-wikend .sb-item.active{ color:#fff; box-shadow:0 0 16px rgba(255,255,255,.14); }
+  body.tema-wikend .mesa.ocupada, body.tema-wikend .gcard.ocupada{ box-shadow:0 0 16px rgba(255,255,255,.12); }
+  /* halo blanco suave para los botones del color de identidad (ambos temas) */
+  .btn-gold{ box-shadow:0 2px 8px rgba(0,0,0,.14), 0 0 10px rgba(255,255,255,.10); }
   body.tema-wikend .pcard .pp,
   body.tema-wikend .adm-price,
   body.tema-wikend .topbar .brand,
   body.tema-wikend .badge,
-  body.tema-wikend .logo{ color:#D6C2FA; }
+  body.tema-wikend .logo{ color:var(--gold); }
   body.tema-wikend .it-sub,
   body.tema-wikend .cj-row.big .val,
   body.tema-wikend .pv-foot-total b{ color:#F5F5F5; }
@@ -722,6 +724,7 @@
   <div class="kds-top">
     <h1>Comandas — Cocina</h1>
     <span class="kds-badge"><b id="kdsCount">0</b> pendientes</span>
+    <button class="kds-exit" onclick="toggleFullscreen()">⛶ Pantalla completa</button>
     <button class="kds-exit" onclick="logout()">Salir</button>
   </div>
   <div class="kds-board" id="kdsBoard"></div>
@@ -784,6 +787,14 @@ function toggleTema(){
   try{ localStorage.setItem('tema_modo', nuevo); }catch(e){}
   aplicarTema();
 }
+function toggleFullscreen(){
+  try{
+    const d=document, el=d.documentElement;
+    const fs = d.fullscreenElement || d.webkitFullscreenElement;
+    if(!fs){ (el.requestFullscreen||el.webkitRequestFullscreen||function(){}).call(el); }
+    else { (d.exitFullscreen||d.webkitExitFullscreen||function(){}).call(d); }
+  }catch(e){}
+}
 function darken(hex, f){
   hex=String(hex||'').replace('#',''); if(hex.length===3) hex=hex.split('').map(c=>c+c).join('');
   if(hex.length!==6) return '#C99431';
@@ -801,7 +812,7 @@ function aplicarColorMarca(color){
 }
 let roundAdds = {};              // productos agregados en esta ronda (para la comanda de cocina)
 let appConfig = { auto_comanda: true, consumo_pin: '' };  // opciones del sistema (tabla config)
-const APP_BUILD = "2026-12-11 · SaaS v11 (color propio + dia/noche)";    // sello de versión (para chequear caché)
+const APP_BUILD = "2026-12-11 · SaaS v12 (fullscreen+fondo+halo)";    // sello de versión (para chequear caché)
 
 /* ===================================================================
    Init
@@ -1203,6 +1214,7 @@ function renderSidebar(){
   document.getElementById('sbFoot').innerHTML =
     `<div class="sb-user">${esc(currentUser.nombre)}<small>${sa?'Superadmin':'Mozo'}</small></div>
      <button class="sb-item" onclick="toggleTema()"><span class="sb-ico">🌗</span><span id="temaBtnLbl">Modo día</span></button>
+     <button class="sb-item" onclick="toggleFullscreen()"><span class="sb-ico">⛶</span>Pantalla completa</button>
      <button class="sb-item" onclick="logout()"><span class="sb-ico">⎋</span>Cerrar sesión</button>
      <div class="sb-user" style="opacity:.7; font-size:11px;">Versión ${APP_BUILD}</div>`;
   aplicarTema();
@@ -1259,6 +1271,12 @@ function abrirOpciones(){
     <input id="_color" type="color" value="${(CLIENTE&&CLIENTE.color)||'#FF6B25'}" style="width:100%;height:46px;border:1px solid var(--line);border-radius:10px;background:transparent;cursor:pointer;">
     <p style="margin:8px 0 0;color:var(--ink-soft);font-size:12.5px;">El color que identifica tu local. Pinta los botones y detalles de todo el sistema. (El modo día/noche se cambia desde el menú lateral 🌗.)</p>
     <hr style="border:none;border-top:1px solid var(--line);margin:14px 0;">
+    <label style="display:block;font-weight:600;margin-bottom:6px;">🏞️ Fondo de la página de pedido</label>
+    <div id="_fondoPrev" style="text-align:center;margin-bottom:8px;">${CLIENTE&&CLIENTE.fondo?`<img src="${CLIENTE.fondo}" style="max-width:100%;max-height:90px;border-radius:8px;object-fit:cover;">`:'<span style="color:var(--ink-soft);font-size:13px;">Sin fondo</span>'}</div>
+    <input id="_fondoFile" type="file" accept="image/*" style="width:100%;font-size:14px;color:var(--ink-soft);">
+    <button class="btn btn-soft" id="_fondoDel" style="width:100%;margin-top:8px;">Quitar fondo</button>
+    <p style="margin:8px 0 0;color:var(--ink-soft);font-size:12.5px;">La imagen grande de arriba en tu link de pedido (una foto del local, un plato, el frente...). Así la carta no queda tan aburrida.</p>
+    <hr style="border:none;border-top:1px solid var(--line);margin:14px 0;">
     <button class="btn btn-soft" id="_testprn" style="width:100%;">🖨️ Probar impresión Sunmi</button>
     <p style="margin:8px 0 0;color:var(--ink-soft);font-size:12.5px;">Imprime un ticket de prueba en la <b>impresora interna</b>. Solo funciona abriendo el sistema desde la <b>app de la Sunmi</b>.</p>
     <div class="row" style="margin-top:14px;"><button class="btn btn-soft" id="_x">Cerrar</button><button class="btn btn-gold" id="_s">Guardar</button></div>
@@ -1286,6 +1304,28 @@ function abrirOpciones(){
   ov.querySelector('#_logoDel').onclick=()=>{
     nuevoLogo=''; ov.querySelector('#_logoPrev').innerHTML='<span style="color:var(--ink-soft);font-size:13px;">Sin logo</span>';
     ov.querySelector('#_logoFile').value='';
+  };
+  let nuevoFondo=undefined;
+  ov.querySelector('#_fondoFile').onchange=(ev)=>{
+    const f=ev.target.files && ev.target.files[0]; if(!f) return;
+    const rd=new FileReader();
+    rd.onload=()=>{
+      const img=new Image();
+      img.onload=()=>{
+        const maxW=1000; let w=img.width, h=img.height;
+        if(w>maxW){ h=Math.round(h*maxW/w); w=maxW; }
+        const cv=document.createElement('canvas'); cv.width=w; cv.height=h;
+        cv.getContext('2d').drawImage(img,0,0,w,h);
+        nuevoFondo=cv.toDataURL('image/jpeg', 0.82);
+        ov.querySelector('#_fondoPrev').innerHTML='<img src="'+nuevoFondo+'" style="max-width:100%;max-height:90px;border-radius:8px;object-fit:cover;">';
+      };
+      img.src=rd.result;
+    };
+    rd.readAsDataURL(f);
+  };
+  ov.querySelector('#_fondoDel').onclick=()=>{
+    nuevoFondo=''; ov.querySelector('#_fondoPrev').innerHTML='<span style="color:var(--ink-soft);font-size:13px;">Sin fondo</span>';
+    ov.querySelector('#_fondoFile').value='';
   };
   ov.querySelector('#_x').onclick=()=>ov.remove();
   ov.querySelector('#_testprn').onclick=()=>{
@@ -1331,6 +1371,11 @@ function abrirOpciones(){
         if(eCol) throw eCol;
         CLIENTE.color = nuevoColor;
         try{ aplicarColorMarca(nuevoColor); }catch(e){}
+      }
+      if(nuevoFondo!==undefined && CLIENTE){
+        const {error:eF}=await sb.from('clientes').update({fondo: nuevoFondo||null}).eq('id', CLIENTE.id);
+        if(eF) throw eF;
+        CLIENTE.fondo = nuevoFondo||'';
       }
       try{
         if(prn){ localStorage.setItem('tw_printer','1'); autoPrint=true; startPrinter(); }
