@@ -865,7 +865,7 @@ function aplicarColorMarca(color){
 }
 let roundAdds = {};              // productos agregados en esta ronda (para la comanda de cocina)
 let appConfig = { auto_comanda: true, consumo_pin: '' };  // opciones del sistema (tabla config)
-const APP_BUILD = "v24";  // 2026-12-11 (nota: descargar .bat desde Opciones con clave)
+const APP_BUILD = "v25";  // 2026-12-11 (nota: estacion imprime directo cuenta/cobro)
 
 /* ===================================================================
    Init
@@ -2991,10 +2991,8 @@ function openCobrar(){
       toast(imprimir ? 'Venta cobrada. Mesa liberada.' : 'Venta cobrada (sin ticket). Mesa liberada.');
       esDeliv ? goDelivery() : goMesas();
       if(imprimir){
-        // Si corre dentro de la app Sunmi, imprime en la térmica interna; si no, va a la cola del mostrador.
-        if(!imprimirTicketSunmi(ticketData)){
-          enqueuePrint('ticket', Object.assign({}, ticketData, { fecha: fecha.toISOString() }));
-        }
+        // Sunmi -> térmica interna; estación -> imprime directo; otro equipo -> a la cola del mostrador.
+        printTicket(ticketData);
       }
     }catch(e){
       btnNo.disabled=false; btnSi.disabled=false; btnSi.textContent='Cobrar + ticket'; btnNo.textContent='Cobrar sin ticket';
@@ -3183,9 +3181,9 @@ async function imprimirCuenta(){
     total: currentVenta.total,
     fecha: new Date()
   };
-  if(imprimirTicketSunmi(d)){ toast('Cuenta impresa en la Sunmi. La mesa sigue abierta.'); return; }
-  await enqueuePrint('ticket', Object.assign({}, d, { fecha: d.fecha.toISOString() }));
-  toast('Cuenta enviada a la impresora. La mesa sigue abierta.');
+  // Sunmi -> imprime interno; estación -> imprime directo acá; otro equipo -> a la cola
+  printTicket(d);
+  toast('Cuenta enviada a imprimir. La mesa sigue abierta.');
 }
 
 /* ===================================================================
