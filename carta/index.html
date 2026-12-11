@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Carta</title>
+<link rel="icon" href="../icon-192.png">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<style>
+  :root{ --bg:#101014; --card:#17171d; --ink:#f3f3f5; --ink-soft:#a7a7b4; --line:#2a2a34; --brand:#FF6B25; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; background:var(--bg); color:var(--ink); padding-bottom:84px;}
+  .wrap{max-width:640px; margin:0 auto;}
+  header.top{padding:24px 16px 16px; text-align:center; border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg, color-mix(in srgb, var(--brand) 16%, var(--bg)), var(--bg));
+    background-size:cover; background-position:center;}
+  header.top.has-fondo{padding:72px 16px 24px;}
+  header.top img.logo{width:96px; max-width:42%; max-height:96px; object-fit:contain; margin:0 auto 6px; display:block;}
+  header.top h1{margin:0; font-size:26px; color:var(--brand); letter-spacing:.3px;}
+  header.top.has-fondo h1{color:#fff; text-shadow:0 2px 12px rgba(0,0,0,.7);}
+  header.top .dir{font-size:13px; color:var(--ink-soft); margin-top:4px;}
+  header.top.has-fondo .dir{color:#eee; text-shadow:0 1px 6px rgba(0,0,0,.7);}
+  .tag{display:inline-block; margin-top:8px; font-size:12px; font-weight:700; padding:3px 12px; border-radius:999px;
+    background:color-mix(in srgb, var(--brand) 18%, transparent); color:var(--brand);}
+  header.top.has-fondo .tag{background:rgba(0,0,0,.35); color:#fff;}
+  .cat{padding:20px 16px 6px; font-size:14px; font-weight:800; text-transform:uppercase; letter-spacing:1.2px; color:var(--brand);}
+  .item{display:flex; gap:12px; align-items:baseline; padding:11px 16px; border-bottom:1px solid var(--line);}
+  .item .info{flex:1; min-width:0;}
+  .item .nom{font-weight:700; font-size:16px;}
+  .item .desc{font-size:13px; color:var(--ink-soft); margin-top:2px;}
+  .item .badge{font-size:11px; font-weight:700; padding:1px 7px; border-radius:999px; background:var(--card); color:var(--ink-soft); margin-left:6px;}
+  .item .precio{font-weight:800; white-space:nowrap; color:var(--ink);}
+  .item .precio.sin{color:var(--ink-soft); font-weight:600; font-size:13px;}
+  .msg{text-align:center; padding:60px 20px; color:var(--ink-soft);}
+  .barra{position:fixed; left:0; right:0; bottom:0; padding:12px 16px calc(12px + env(safe-area-inset-bottom)); background:var(--card); border-top:1px solid var(--line);}
+  .barra a{display:block; max-width:640px; margin:0 auto; text-align:center; text-decoration:none; background:var(--brand); color:#fff; font-weight:800; font-size:17px; border-radius:14px; padding:15px;}
+  .foot{text-align:center; font-size:11px; color:var(--ink-soft); opacity:.6; padding:18px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top" id="top" style="display:none;">
+    <img class="logo" id="hLogo" style="display:none;">
+    <h1 id="hNom">—</h1>
+    <div class="dir" id="hDir"></div>
+    <div class="tag">📖 Nuestra carta</div>
+  </header>
+  <div id="lista"></div>
+  <div id="estado" class="msg">Cargando carta…</div>
+</div>
+<div class="barra" id="barra" style="display:none;"><a id="btnPedir" href="#">🛵 Hacer un pedido</a></div>
+<div class="foot">Carta digital · Comandas</div>
+
+<script>
+const SUPABASE_URL="https://tfgklrcjutngqbhodouv.supabase.co";
+const SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRmZ2tscmNqdXRuZ3FiaG9kb3V2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5NjI0MzQsImV4cCI6MjExMjUzODQzNH0.QYhXl27Jazk1W6shnkoRJ09rtFoRVL33Z063ANHjD3U";
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth:{ persistSession:false } });
+
+function slugDeURL(){
+  const p=new URLSearchParams(location.search);
+  let s=p.get('l')||p.get('local');
+  if(!s && location.search.length>1){ s=decodeURIComponent(location.search.slice(1)).split('&')[0].split('=')[0]; }
+  if(!s && location.hash.length>1){ s=decodeURIComponent(location.hash.slice(1)); }
+  return (s||'').trim().toLowerCase();
+}
+const SLUG=slugDeURL();
+const money = n => '$'+Math.round(n||0).toLocaleString('es-AR');
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+async function cargar(){
+  if(!SLUG){ document.getElementById('estado').textContent='Link inválido.'; return; }
+  try{
+    const { data, error } = await sb.rpc('carta_menu_publica', { p_slug: SLUG });
+    if(error) throw error;
+    const L = data && data.local;
+    const P = (data && data.productos) || [];
+    if(!L){ document.getElementById('estado').textContent='No encontramos este local.'; return; }
+    if(L.color){ document.documentElement.style.setProperty('--brand', L.color); }
+    document.getElementById('hNom').textContent = L.nombre||'';
+    document.title = 'Carta de '+(L.nombre||'');
+    if(L.direccion){ document.getElementById('hDir').textContent='📍 '+L.direccion; }
+    if(L.logo){ const l=document.getElementById('hLogo'); l.src=L.logo; l.style.display='block'; }
+    const top=document.getElementById('top');
+    if(L.fondo_carta){ top.style.backgroundImage="linear-gradient(180deg, rgba(0,0,0,.30), rgba(16,16,20,.90)), url('"+L.fondo_carta+"')"; top.classList.add('has-fondo'); }
+    top.style.display='block';
+    // botón a pedido
+    const bp=document.getElementById('btnPedir'); if(bp) bp.href='../pedido/?l='+encodeURIComponent(SLUG);
+    document.getElementById('barra').style.display='block';
+    if(!P.length){ document.getElementById('estado').innerHTML='El local todavía no cargó su carta.'; return; }
+    render(P);
+  }catch(e){ document.getElementById('estado').textContent='No se pudo cargar la carta.'; console.error(e); }
+}
+function render(P){
+  document.getElementById('estado').style.display='none';
+  const cats={}; P.forEach(p=>{ const c=p.categoria||'Varios'; (cats[c]=cats[c]||[]).push(p); });
+  let html='';
+  Object.keys(cats).forEach(cat=>{
+    html+='<div class="cat">'+esc(cat)+'</div>';
+    cats[cat].forEach(p=>{
+      const badges=[]; if(p.sin_tacc) badges.push('Sin TACC'); if(p.destacado) badges.push('⭐');
+      const precio = (p.precio>0) ? '<div class="precio">'+money(p.precio)+'</div>' : '<div class="precio sin">—</div>';
+      html+='<div class="item"><div class="info">'
+        + '<div class="nom">'+esc(p.nombre)+(badges.length?badges.map(b=>'<span class="badge">'+b+'</span>').join(''):'')+'</div>'
+        + (p.descripcion?'<div class="desc">'+esc(p.descripcion)+'</div>':'')
+        + '</div>'+precio+'</div>';
+    });
+  });
+  document.getElementById('lista').innerHTML=html;
+}
+cargar();
+</script>
+</body>
+</html>

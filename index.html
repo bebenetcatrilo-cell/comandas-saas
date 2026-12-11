@@ -657,6 +657,16 @@
           <button class="btn btn-soft" onclick="verQR(linkPedido(), negocioNombre())">▦ Ver QR</button>
         </div>
       </div>
+      <div id="dvCartaCard" style="background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; margin-bottom:14px;">
+        <div style="font-weight:800; margin-bottom:4px;">📖 Carta para mostrar (solo ver)</div>
+        <div class="s" style="font-size:12px; color:var(--ink-soft); margin-bottom:8px;">Mostrales el QR a los clientes para que vean la carta en su celu. Toma los precios actualizados.</div>
+        <div id="dvCartaLink" style="font-size:13px; word-break:break-all; background:var(--bg); border:1px solid var(--line); border-radius:9px; padding:9px; margin-bottom:8px;"></div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-gold" onclick="copiarLinkCarta()">📋 Copiar</button>
+          <button class="btn btn-soft" onclick="compartirLinkCarta()">📤 Compartir</button>
+          <button class="btn btn-soft" onclick="verQR(linkCarta(), negocioNombre()+' — Carta')">▦ Ver QR</button>
+        </div>
+      </div>
       <div id="dvBody"></div>
     </div>
     <div class="mv-actions"><button class="btn btn-gold" style="width:100%;" onclick="nuevoDelivery()">+ Nuevo delivery</button></div>
@@ -846,7 +856,7 @@ function aplicarColorMarca(color){
 }
 let roundAdds = {};              // productos agregados en esta ronda (para la comanda de cocina)
 let appConfig = { auto_comanda: true, consumo_pin: '' };  // opciones del sistema (tabla config)
-const APP_BUILD = "v18";  // 2026-12-11 (nota: neutralizar filtro negocio en productos)
+const APP_BUILD = "v19";  // 2026-12-11 (nota: pagina carta publica + link/QR + fondo carta)
 
 /* ===================================================================
    Init
@@ -1433,7 +1443,13 @@ function abrirOpciones(){
     <div id="_fondoPrev" style="text-align:center;margin-bottom:8px;">${CLIENTE&&CLIENTE.fondo?`<img src="${CLIENTE.fondo}" style="max-width:100%;max-height:90px;border-radius:8px;object-fit:cover;">`:'<span style="color:var(--ink-soft);font-size:13px;">Sin fondo</span>'}</div>
     <input id="_fondoFile" type="file" accept="image/*" style="width:100%;font-size:14px;color:var(--ink-soft);">
     <button class="btn btn-soft" id="_fondoDel" style="width:100%;margin-top:8px;">Quitar fondo</button>
-    <p style="margin:8px 0 0;color:var(--ink-soft);font-size:12.5px;">La imagen grande de arriba en tu link de pedido (una foto del local, un plato, el frente...). Así la carta no queda tan aburrida.</p>
+    <p style="margin:8px 0 0;color:var(--ink-soft);font-size:12.5px;">La imagen grande de arriba en tu link de pedido (una foto del local, un plato, el frente...).</p>
+    <hr style="border:none;border-top:1px solid var(--line);margin:14px 0;">
+    <label style="display:block;font-weight:600;margin-bottom:6px;">📖 Fondo de la carta</label>
+    <div id="_fondoCartaPrev" style="text-align:center;margin-bottom:8px;">${CLIENTE&&CLIENTE.fondo_carta?`<img src="${CLIENTE.fondo_carta}" style="max-width:100%;max-height:90px;border-radius:8px;object-fit:cover;">`:'<span style="color:var(--ink-soft);font-size:13px;">Sin fondo</span>'}</div>
+    <input id="_fondoCartaFile" type="file" accept="image/*" style="width:100%;font-size:14px;color:var(--ink-soft);">
+    <button class="btn btn-soft" id="_fondoCartaDel" style="width:100%;margin-top:8px;">Quitar fondo</button>
+    <p style="margin:8px 0 0;color:var(--ink-soft);font-size:12.5px;">La imagen de arriba en la carta que ven los clientes (el link de "solo ver").</p>
     <hr style="border:none;border-top:1px solid var(--line);margin:14px 0;">
     <button class="btn btn-soft" id="_testprn" style="width:100%;">🖨️ Probar impresión Sunmi</button>
     <p style="margin:8px 0 0;color:var(--ink-soft);font-size:12.5px;">Imprime un ticket de prueba en la <b>impresora interna</b>. Solo funciona abriendo el sistema desde la <b>app de la Sunmi</b>.</p>
@@ -1482,6 +1498,28 @@ function abrirOpciones(){
   ov.querySelector('#_fondoDel').onclick=()=>{
     nuevoFondo=''; ov.querySelector('#_fondoPrev').innerHTML='<span style="color:var(--ink-soft);font-size:13px;">Sin fondo</span>';
     ov.querySelector('#_fondoFile').value='';
+  };
+  let nuevoFondoCarta=undefined;
+  ov.querySelector('#_fondoCartaFile').onchange=(ev)=>{
+    const f=ev.target.files && ev.target.files[0]; if(!f) return;
+    const rd=new FileReader();
+    rd.onload=()=>{
+      const img=new Image();
+      img.onload=()=>{
+        const maxW=1000; let w=img.width, h=img.height;
+        if(w>maxW){ h=Math.round(h*maxW/w); w=maxW; }
+        const cv=document.createElement('canvas'); cv.width=w; cv.height=h;
+        cv.getContext('2d').drawImage(img,0,0,w,h);
+        nuevoFondoCarta=cv.toDataURL('image/jpeg', 0.82);
+        ov.querySelector('#_fondoCartaPrev').innerHTML='<img src="'+nuevoFondoCarta+'" style="max-width:100%;max-height:90px;border-radius:8px;object-fit:cover;">';
+      };
+      img.src=rd.result;
+    };
+    rd.readAsDataURL(f);
+  };
+  ov.querySelector('#_fondoCartaDel').onclick=()=>{
+    nuevoFondoCarta=''; ov.querySelector('#_fondoCartaPrev').innerHTML='<span style="color:var(--ink-soft);font-size:13px;">Sin fondo</span>';
+    ov.querySelector('#_fondoCartaFile').value='';
   };
   ov.querySelector('#_x').onclick=()=>goMesas();
   ov.querySelector('#_testprn').onclick=()=>{
@@ -1532,6 +1570,11 @@ function abrirOpciones(){
         const {error:eF}=await sb.from('clientes').update({fondo: nuevoFondo||null}).eq('id', CLIENTE.id);
         if(eF) throw eF;
         CLIENTE.fondo = nuevoFondo||'';
+      }
+      if(nuevoFondoCarta!==undefined && CLIENTE){
+        const {error:eFC}=await sb.from('clientes').update({fondo_carta: nuevoFondoCarta||null}).eq('id', CLIENTE.id);
+        if(eFC) throw eFC;
+        CLIENTE.fondo_carta = nuevoFondoCarta||'';
       }
       try{
         if(prn){ localStorage.setItem('tw_printer','1'); autoPrint=true; startPrinter(); }
@@ -2098,11 +2141,25 @@ function goDelivery(){
   showView('deliveryView');
   setActiveMenu('delivery');
   const el=document.getElementById('dvLink'); if(el) el.textContent=linkPedido();
+  const elc=document.getElementById('dvCartaLink'); if(elc) elc.textContent=linkCarta();
   loadMesas();   // refresca y llama renderDeliveryList
 }
 function linkPedido(){
   const slug=(CLIENTE && CLIENTE.slug) || '';
   return location.origin + '/pedido/?l=' + encodeURIComponent(slug);
+}
+function linkCarta(){
+  const slug=(CLIENTE && CLIENTE.slug) || '';
+  return location.origin + '/carta/?l=' + encodeURIComponent(slug);
+}
+async function copiarLinkCarta(){
+  const url=linkCarta();
+  try{ await navigator.clipboard.writeText(url); toast('Link de carta copiado'); }
+  catch(e){ toast('Copiá el link marcado'); }
+}
+async function compartirLinkCarta(){
+  const url=linkCarta(); const titulo='Carta de '+negocioNombre();
+  try{ if(navigator.share){ await navigator.share({title:titulo, text:titulo+' 📖', url}); return; } await navigator.clipboard.writeText(url); toast('Link copiado'); }catch(e){}
 }
 async function copiarLinkPedido(){
   const url=linkPedido();
