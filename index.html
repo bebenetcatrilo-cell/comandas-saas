@@ -507,6 +507,57 @@
     <div id="loginVer" style="margin-top:18px; font-size:12px; color:var(--ink-soft); opacity:.7;"></div>
   </section>
 
+  <!-- PANEL SUPERADMIN -->
+  <section id="panelAdmin" class="hidden" style="min-height:100vh; padding:0;">
+    <div class="topbar">
+      <div class="brand" style="color:var(--gold)">⚙️ Panel · Comandas SaaS</div>
+      <div class="spacer"></div>
+      <button class="btn btn-soft" onclick="cerrarLocal()">Cerrar sesión</button>
+    </div>
+    <div style="max-width:960px; margin:0 auto; padding:16px;">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px;">
+        <h2 style="margin:0; font-size:20px;">Locales</h2>
+        <button class="btn btn-gold" id="admNuevoBtn" onclick="admToggleForm()">+ Nuevo local</button>
+      </div>
+
+      <!-- Form alta -->
+      <div id="admForm" class="hidden" style="background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; margin-bottom:16px;">
+        <div style="font-weight:800; margin-bottom:10px;">Crear local nuevo</div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <label class="adm-l">Nombre del local<input id="acNombre" class="adm-i" placeholder="Ej: Bar Las Vías"></label>
+          <label class="adm-l">Color<input id="acColor" class="adm-i" type="color" value="#FF6B25" style="height:44px; padding:4px;"></label>
+          <label class="adm-l">Usuario / email (login del local)<input id="acEmail" class="adm-i" type="email" placeholder="local@bbnetsystem.com"></label>
+          <label class="adm-l">Clave del local<input id="acPass" class="adm-i" placeholder="clave"></label>
+          <label class="adm-l">PIN del dueño (6 díg.)<input id="acPin" class="adm-i" inputmode="numeric" placeholder="1234"></label>
+          <label class="adm-l">Vence el<input id="acVence" class="adm-i" type="date"></label>
+          <label class="adm-l">Plan
+            <select id="acPlan" class="adm-i">
+              <option value="mensual">Mensual</option>
+              <option value="anual">Anual</option>
+              <option value="prueba">Prueba</option>
+            </select>
+          </label>
+        </div>
+        <div style="display:flex; gap:10px; margin-top:12px;">
+          <button class="btn btn-gold" id="acCrear" onclick="crearClienteAdmin()">Crear local</button>
+          <button class="btn btn-soft" onclick="admToggleForm()">Cancelar</button>
+        </div>
+        <div id="acMsg" style="margin-top:10px; font-size:14px;"></div>
+      </div>
+
+      <div id="admClientes"><p class="login-sub">Cargando…</p></div>
+    </div>
+  </section>
+  <style>
+    .adm-l{display:flex; flex-direction:column; gap:4px; font-size:13px; color:var(--ink-soft);}
+    .adm-i{padding:11px; border-radius:10px; border:1px solid var(--line); background:var(--bg); color:var(--ink); font-size:16px;}
+    .adm-card{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:10px; display:flex; align-items:center; gap:12px; flex-wrap:wrap;}
+    .adm-badge{font-size:12px; font-weight:700; padding:3px 10px; border-radius:999px;}
+    .adm-on{background:rgba(40,180,90,.15); color:#36c46a;}
+    .adm-off{background:rgba(220,70,70,.15); color:#e46a6a;}
+    @media(max-width:620px){ #admForm > div[style*="grid"]{grid-template-columns:1fr !important;} }
+  </style>
+
   <!-- MESAS -->
   <section id="mesasView" class="hidden">
     <div class="topbar">
@@ -683,7 +734,7 @@ function aplicarTema(){
 }
 let roundAdds = {};              // productos agregados en esta ronda (para la comanda de cocina)
 let appConfig = { auto_comanda: true, consumo_pin: '' };  // opciones del sistema (tabla config)
-const APP_BUILD = "2026-12-11 · SaaS v1";    // sello de versión (para chequear caché)
+const APP_BUILD = "2026-12-11 · SaaS v2 (panel admin)";    // sello de versión (para chequear caché)
 
 /* ===================================================================
    Init
@@ -713,9 +764,14 @@ let CLIENTE = null;
 async function iniciarAuth(){
   try{
     const { data } = await sb.auth.getSession();
-    if(data && data.session){ await onTenantReady(); }
+    if(data && data.session){ await rutearSesion(); }
     else { mostrarLoginLocal(); }
   }catch(e){ mostrarLoginLocal(); }
+}
+async function rutearSesion(){
+  let admin=false;
+  try{ const { data } = await sb.rpc('es_superadmin'); admin = (data===true); }catch(e){}
+  if(admin){ entrarPanelAdmin(); } else { await onTenantReady(); }
 }
 function mostrarLoginLocal(){
   document.getElementById('loginLocal').classList.remove('hidden');
@@ -731,7 +787,7 @@ async function loginLocal(){
   try{
     const { error } = await sb.auth.signInWithPassword({ email, password: pass });
     if(error){ err.textContent='Usuario o clave incorrectos.'; return; }
-    await onTenantReady();
+    await rutearSesion();
   }catch(e){ err.textContent='No se pudo conectar. Probá de nuevo.'; }
   finally{ btn.disabled=false; btn.textContent='Entrar'; }
 }
@@ -763,6 +819,79 @@ function aplicarMarca(){
 async function cerrarLocal(){
   try{ await sb.auth.signOut(); }catch(e){}
   location.reload();
+}
+
+/* ===================== PANEL SUPERADMIN ===================== */
+function entrarPanelAdmin(){
+  // ocultar login y cualquier vista de caja; mostrar solo el panel
+  document.querySelectorAll('#app > section').forEach(s=>s.classList.add('hidden'));
+  document.getElementById('panelAdmin').classList.remove('hidden');
+  cargarClientesAdmin();
+}
+function admToggleForm(){
+  const f=document.getElementById('admForm');
+  f.classList.toggle('hidden');
+  if(!f.classList.contains('hidden')){ document.getElementById('acNombre').focus(); }
+}
+function fmtVence(d){
+  if(!d) return '—';
+  try{ const [y,m,dd]=d.split('-'); return dd+'/'+m+'/'+y; }catch(e){ return d; }
+}
+async function cargarClientesAdmin(){
+  const cont=document.getElementById('admClientes');
+  cont.innerHTML='<p class="login-sub">Cargando…</p>';
+  try{
+    const { data, error } = await sb.rpc('admin_listar_clientes');
+    if(error) throw error;
+    if(!data || !data.length){ cont.innerHTML='<p class="login-sub">Todavía no hay locales. Tocá "+ Nuevo local".</p>'; return; }
+    cont.innerHTML = data.map(c=>{
+      const on = c.activo;
+      const badge = on ? '<span class="adm-badge adm-on">Activo</span>' : '<span class="adm-badge adm-off">Suspendido</span>';
+      const dot = c.color ? '<span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:'+c.color+';"></span>' : '';
+      return '<div class="adm-card">'
+        + '<div style="flex:1; min-width:180px;">'
+        +   '<div style="font-weight:800; font-size:16px; display:flex; align-items:center; gap:8px;">'+dot+(c.nombre||'')+' '+badge+'</div>'
+        +   '<div style="font-size:13px; color:var(--ink-soft); margin-top:3px;">'+(c.email||'sin login')+' · Plan '+(c.plan||'—')+' · Vence '+fmtVence(c.vence_el)+'</div>'
+        + '</div>'
+        + '<button class="btn '+(on?'btn-soft':'btn-gold')+'" onclick="toggleActivoCliente('+c.id+','+(on?'false':'true')+')">'+(on?'Suspender':'Activar')+'</button>'
+        + '</div>';
+    }).join('');
+  }catch(e){
+    cont.innerHTML='<p class="login-err">No se pudo cargar: '+(e.message||e)+'</p>';
+  }
+}
+async function toggleActivoCliente(id, nuevo){
+  try{
+    const { error } = await sb.from('clientes').update({activo:nuevo}).eq('id',id);
+    if(error) throw error;
+    cargarClientesAdmin();
+  }catch(e){ alert('No se pudo cambiar el estado: '+(e.message||e)); }
+}
+async function crearClienteAdmin(){
+  const msg=document.getElementById('acMsg'); msg.style.color='var(--ink-soft)'; msg.textContent='';
+  const nombre=(document.getElementById('acNombre').value||'').trim();
+  const email=(document.getElementById('acEmail').value||'').trim();
+  const pass=(document.getElementById('acPass').value||'').trim();
+  const pin=(document.getElementById('acPin').value||'').trim();
+  const color=document.getElementById('acColor').value||'#FF6B25';
+  const plan=document.getElementById('acPlan').value||'mensual';
+  const vence=document.getElementById('acVence').value||null;
+  if(!nombre||!email||!pass||!pin){ msg.style.color='#e46a6a'; msg.textContent='Completá nombre, email, clave y PIN.'; return; }
+  const btn=document.getElementById('acCrear'); btn.disabled=true; btn.textContent='Creando…';
+  try{
+    const { data, error } = await sb.rpc('admin_crear_cliente', {
+      p_nombre:nombre, p_email:email, p_password:pass, p_pin:pin,
+      p_color:color, p_plan:plan, p_vence:vence
+    });
+    if(error) throw error;
+    msg.style.color='#36c46a';
+    msg.innerHTML='✅ Local creado. Entra con:<br><b>'+email+'</b> / '+pass+' · PIN del dueño: <b>'+pin+'</b>';
+    ['acNombre','acEmail','acPass','acPin','acVence'].forEach(id=>document.getElementById(id).value='');
+    cargarClientesAdmin();
+  }catch(e){
+    msg.style.color='#e46a6a';
+    msg.textContent='No se pudo crear: '+(e.message||e);
+  }finally{ btn.disabled=false; btn.textContent='Crear local'; }
 }
 
 async function checkNuevaVersion(){
