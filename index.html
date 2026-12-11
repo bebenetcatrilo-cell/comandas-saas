@@ -543,7 +543,8 @@
               <option value="prueba">Prueba</option>
             </select>
           </label>
-          <label class="adm-l" style="grid-column:1 / -1;">Dirección (sale en el ticket)<input id="acDir" class="adm-i" placeholder="Calle 123, Localidad"></label>
+          <label class="adm-l">Dirección (sale en el ticket)<input id="acDir" class="adm-i" placeholder="Calle 123, Localidad"></label>
+          <label class="adm-l">WhatsApp del local<input id="acTel" class="adm-i" inputmode="tel" placeholder="Ej: 5492954..."></label>
         </div>
         <div style="display:flex; gap:10px; margin-top:12px;">
           <button class="btn btn-gold" id="acCrear" onclick="crearClienteAdmin()">Crear local</button>
@@ -567,7 +568,8 @@
             </select>
           </label>
           <label class="adm-l">Vence el<input id="aeVence" class="adm-i" type="date"></label>
-          <label class="adm-l" style="grid-column:1 / -1;">Dirección (sale en el ticket)<input id="aeDir" class="adm-i" placeholder="Calle 123, Localidad"></label>
+          <label class="adm-l">Dirección (sale en el ticket)<input id="aeDir" class="adm-i" placeholder="Calle 123, Localidad"></label>
+          <label class="adm-l">WhatsApp del local<input id="aeTel" class="adm-i" inputmode="tel" placeholder="Ej: 5492954..."></label>
           <label class="adm-l" style="grid-column:1 / -1;">Usuario / email (login del local)<input id="aeEmail" class="adm-i" type="email"></label>
           <label class="adm-l">Nueva clave <span style="opacity:.6">(vacío = no cambia)</span><input id="aePass" class="adm-i" placeholder="dejar vacío"></label>
           <label class="adm-l">Nuevo PIN del dueño (6 díg.) <span style="opacity:.6">(vacío = no cambia)</span><input id="aePin" class="adm-i" inputmode="numeric" maxlength="6" placeholder="dejar vacío"></label>
@@ -779,7 +781,7 @@ function aplicarTema(){
 }
 let roundAdds = {};              // productos agregados en esta ronda (para la comanda de cocina)
 let appConfig = { auto_comanda: true, consumo_pin: '' };  // opciones del sistema (tabla config)
-const APP_BUILD = "2026-12-11 · SaaS v6 (autopedido)";    // sello de versión (para chequear caché)
+const APP_BUILD = "2026-12-11 · SaaS v7 (tel/whatsapp)";    // sello de versión (para chequear caché)
 
 /* ===================================================================
    Init
@@ -952,6 +954,7 @@ function editarCliente(id){
   document.getElementById('aePlan').value = c.plan||'mensual';
   document.getElementById('aeVence').value = c.vence_el||'';
   document.getElementById('aeDir').value = c.direccion||'';
+  document.getElementById('aeTel').value = c.telefono||'';
   document.getElementById('aeEmail').value = c.email||'';
   document.getElementById('aePass').value = '';
   document.getElementById('aePin').value = '';
@@ -967,6 +970,7 @@ async function guardarEdicion(){
   const plan=document.getElementById('aePlan').value||'mensual';
   const vence=document.getElementById('aeVence').value||null;
   const dir=(document.getElementById('aeDir').value||'').trim();
+  const tel=(document.getElementById('aeTel').value||'').trim();
   const email=(document.getElementById('aeEmail').value||'').trim();
   const pass=(document.getElementById('aePass').value||'').trim();
   const pin=(document.getElementById('aePin').value||'').trim();
@@ -976,7 +980,7 @@ async function guardarEdicion(){
   try{
     const { error } = await sb.rpc('admin_guardar_cliente', {
       p_cliente_id:id, p_nombre:nombre, p_color:color, p_plan:plan, p_vence:vence,
-      p_direccion:dir, p_email:email||null, p_password:pass||null, p_pin:pin||null
+      p_direccion:dir, p_email:email||null, p_password:pass||null, p_pin:pin||null, p_telefono:tel
     });
     if(error) throw error;
     msg.style.color='#36c46a';
@@ -1001,18 +1005,19 @@ async function crearClienteAdmin(){
   const plan=document.getElementById('acPlan').value||'mensual';
   const vence=document.getElementById('acVence').value||null;
   const dir=(document.getElementById('acDir').value||'').trim();
+  const tel=(document.getElementById('acTel').value||'').trim();
   if(!nombre||!email||!pass||!pin){ msg.style.color='#e46a6a'; msg.textContent='Completá nombre, email, clave y PIN.'; return; }
   if(!/^\d{6}$/.test(pin)){ msg.style.color='#e46a6a'; msg.textContent='El PIN tiene que ser de 6 dígitos.'; return; }
   const btn=document.getElementById('acCrear'); btn.disabled=true; btn.textContent='Creando…';
   try{
     const { data, error } = await sb.rpc('admin_crear_cliente', {
       p_nombre:nombre, p_email:email, p_password:pass, p_pin:pin,
-      p_color:color, p_plan:plan, p_vence:vence, p_direccion:dir
+      p_color:color, p_plan:plan, p_vence:vence, p_direccion:dir, p_telefono:tel
     });
     if(error) throw error;
     msg.style.color='#36c46a';
     msg.innerHTML='✅ Local creado. Entra con:<br><b>'+email+'</b> / '+pass+' · PIN del dueño: <b>'+pin+'</b>';
-    ['acNombre','acEmail','acPass','acPin','acVence','acDir'].forEach(id=>document.getElementById(id).value='');
+    ['acNombre','acEmail','acPass','acPin','acVence','acDir','acTel'].forEach(id=>document.getElementById(id).value='');
     cargarClientesAdmin();
   }catch(e){
     msg.style.color='#e46a6a';
