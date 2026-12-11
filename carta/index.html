@@ -9,7 +9,7 @@
 <style>
   :root{ --bg:#101014; --card:#17171d; --ink:#f3f3f5; --ink-soft:#a7a7b4; --line:#2a2a34; --brand:#FF6B25; }
   *{box-sizing:border-box;}
-  body{margin:0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; background:var(--bg); color:var(--ink); padding-bottom:84px;}
+  body{margin:0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; background:var(--bg); color:var(--ink); padding-bottom:24px;}
   .wrap{max-width:640px; margin:0 auto;}
   header.top{padding:24px 16px 16px; text-align:center; border-bottom:1px solid var(--line);
     background:linear-gradient(180deg, color-mix(in srgb, var(--brand) 16%, var(--bg)), var(--bg));
@@ -56,7 +56,6 @@
   <div id="lista"></div>
   <div id="estado" class="msg">Cargando carta…</div>
 </div>
-<div class="barra" id="barra" style="display:none;"><a id="btnPedir" href="#">🛵 Hacer un pedido</a></div>
 <div class="foot">Carta digital · Comandas</div>
 
 <script>
@@ -97,9 +96,6 @@ async function cargar(){
       top.classList.add('has-fondo');
     }
     top.style.display='block';
-    // botón a pedido
-    const bp=document.getElementById('btnPedir'); if(bp) bp.href='../pedido/?l='+encodeURIComponent(SLUG);
-    document.getElementById('barra').style.display='block';
     if(!P.length){ document.getElementById('estado').innerHTML='El local todavía no cargó su carta.'; return; }
     render(P);
   }catch(e){ document.getElementById('estado').textContent='No se pudo cargar la carta.'; console.error(e); }
