@@ -865,7 +865,7 @@ function aplicarColorMarca(color){
 }
 let roundAdds = {};              // productos agregados en esta ronda (para la comanda de cocina)
 let appConfig = { auto_comanda: true, consumo_pin: '' };  // opciones del sistema (tabla config)
-const APP_BUILD = "v30";  // 2026-12-11 (nota: fix papel en blanco al imprimir, pagina al alto del ticket)
+const APP_BUILD = "v31";  // 2026-12-11 (nota: bat usa chrome propio aparte, no cierra otras ventanas)
 
 /* ===================================================================
    Init
@@ -985,15 +985,14 @@ function generarBat(){
     'copy /Y "%~f0" "%DIR%\\Comandas-Impresion.bat" >nul 2>&1',
     'if not exist "%DIR%\\comandas.ico" powershell -NoProfile -Command "try{ Invoke-WebRequest -UseBasicParsing -Uri \'https://comandas.bbnetsystem.com/comandas.ico\' -OutFile \'%DIR%\\comandas.ico\' }catch{}" >nul 2>&1',
     'if not exist "%USERPROFILE%\\Desktop\\Comandas Impresion.lnk" powershell -NoProfile -Command "$s=(New-Object -COM WScript.Shell).CreateShortcut([Environment]::GetFolderPath(\'Desktop\')+\'\\Comandas Impresion.lnk\'); $s.TargetPath=\'%DIR%\\Comandas-Impresion.bat\'; $s.IconLocation=\'%DIR%\\comandas.ico\'; $s.WorkingDirectory=\'%DIR%\'; $s.WindowStyle=7; $s.Save()" >nul 2>&1',
-    'taskkill /IM chrome.exe /F >nul 2>&1',
-    'timeout /t 1 /nobreak >nul',
     'set "URL=https://comandas.bbnetsystem.com"',
     'set "CHROME="',
     'if exist "%ProgramFiles%\\Google\\Chrome\\Application\\chrome.exe" set "CHROME=%ProgramFiles%\\Google\\Chrome\\Application\\chrome.exe"',
     'if exist "%ProgramFiles(x86)%\\Google\\Chrome\\Application\\chrome.exe" set "CHROME=%ProgramFiles(x86)%\\Google\\Chrome\\Application\\chrome.exe"',
     'if exist "%LocalAppData%\\Google\\Chrome\\Application\\chrome.exe" set "CHROME=%LocalAppData%\\Google\\Chrome\\Application\\chrome.exe"',
     'if "%CHROME%"=="" ( echo No se encontro Google Chrome. Instalalo o abri el sistema desde Chrome. & pause & exit /b )',
-    'start "" "%CHROME%" --kiosk-printing --app="%URL%"',
+    'rem Chrome propio de la estacion (no toca tus otras ventanas de Google)',
+    'start "" "%CHROME%" --kiosk-printing --app="%URL%" --user-data-dir="%DIR%\\chrome"',
     'exit /b'
   ];
   const blob=new Blob([L.join('\r\n')], {type:'application/octet-stream'});
