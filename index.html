@@ -420,13 +420,13 @@
   #buildTag{position:fixed; right:6px; bottom:4px; z-index:99999; font-size:10px; color:#8a7a66; opacity:.8; pointer-events:none; background:rgba(255,255,255,.5); padding:1px 5px; border-radius:6px;}
   #printArea{display:none;}
   @media print{
-    body *{visibility:hidden;}
-    #printArea, #printArea *{visibility:visible;}
-    #printArea{display:block; position:absolute; left:0; top:0; width:72mm; padding:3mm 2mm 16mm 13mm;
+    html, body{ height:auto !important; min-height:0 !important; overflow:visible !important; background:#fff !important; }
+    body > *:not(#printArea){ display:none !important; }
+    #printArea{display:block !important; position:static !important; width:72mm; padding:3mm 2mm 3mm 13mm;
                font-family:Verdana,'Segoe UI',Arial,sans-serif; color:#000; font-size:10px; line-height:1.45; font-weight:700; letter-spacing:.2px;}
-    #printArea *{font-weight:700; color:#000;}
+    #printArea *{font-weight:700; color:#000; visibility:visible;}
     #sidebar, #sideOverlay{display:none !important;}
-    @page{size:80mm auto; margin:0;}
+    @page{size:72mm auto; margin:0;}
     .tk-logo{display:block; width:40mm; margin:0 auto 1.5mm;}
     .tk-h{text-align:center; font-size:13px; font-weight:800;}
     .tk-sub{text-align:center; font-size:9px; letter-spacing:.04em; text-transform:uppercase; margin-bottom:1.5mm;}
@@ -865,7 +865,7 @@ function aplicarColorMarca(color){
 }
 let roundAdds = {};              // productos agregados en esta ronda (para la comanda de cocina)
 let appConfig = { auto_comanda: true, consumo_pin: '' };  // opciones del sistema (tabla config)
-const APP_BUILD = "v29";  // 2026-12-11 (nota: bat abre en modo app --app)
+const APP_BUILD = "v30";  // 2026-12-11 (nota: fix papel en blanco al imprimir, pagina al alto del ticket)
 
 /* ===================================================================
    Init
