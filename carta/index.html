@@ -24,8 +24,10 @@
     background:color-mix(in srgb, var(--brand) 18%, transparent); color:var(--brand);}
   header.top.has-fondo .tag{background:rgba(0,0,0,.35); color:#fff;}
   .cat{padding:20px 16px 6px; font-size:14px; font-weight:800; text-transform:uppercase; letter-spacing:1.2px; color:var(--brand);}
-  .item{display:flex; gap:12px; align-items:baseline; padding:11px 16px; border-bottom:1px solid var(--line);}
+  .item{display:flex; gap:12px; align-items:center; padding:11px 16px; border-bottom:1px solid var(--line);}
   .item .info{flex:1; min-width:0;}
+  .item .thumb{flex:none; width:66px; height:66px; border-radius:12px; object-fit:cover; background:var(--card); border:1px solid var(--line);}
+  body.con-fondo .item .thumb{box-shadow:0 2px 10px rgba(0,0,0,.55);}
   .item .nom{font-weight:700; font-size:16px;}
   .item .desc{font-size:13px; color:var(--ink-soft); margin-top:2px;}
   .item .badge{font-size:11px; font-weight:700; padding:1px 7px; border-radius:999px; background:var(--card); color:var(--ink-soft); margin-left:6px;}
@@ -109,10 +111,11 @@ function render(P){
     cats[cat].forEach(p=>{
       const badges=[]; if(p.sin_tacc) badges.push('Sin TACC'); if(p.destacado) badges.push('⭐');
       const precio = (p.precio>0) ? '<div class="precio">'+money(p.precio)+'</div>' : '<div class="precio sin">—</div>';
+      const thumb = (p.foto && p.foto.length>30) ? '<img class="thumb" src="'+p.foto+'" alt="" loading="lazy">' : '';
       html+='<div class="item"><div class="info">'
         + '<div class="nom">'+esc(p.nombre)+(badges.length?badges.map(b=>'<span class="badge">'+b+'</span>').join(''):'')+'</div>'
         + (p.descripcion?'<div class="desc">'+esc(p.descripcion)+'</div>':'')
-        + '</div>'+precio+'</div>';
+        + '</div>'+precio+thumb+'</div>';
     });
   });
   document.getElementById('lista').innerHTML=html;
