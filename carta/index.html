@@ -157,10 +157,11 @@ async function cargar(){
     if(L.logo){ const l=document.getElementById('hLogo'); l.src=L.logo; l.style.display='block'; }
     const top=document.getElementById('top');
     if(L.fondo_carta){
-      // capa de fondo fija y centrada (no deforma la imagen)
-      const bg=document.getElementById('bgLayer');
-      bg.style.backgroundImage = "linear-gradient(rgba(12,12,16,.42), rgba(12,12,16,.66)), url('"+L.fondo_carta+"')";
-      document.body.classList.add('con-fondo');
+      // La foto se muestra arriba (header) y hace degrade a negro justo donde arrancan
+      // el buscador y los productos, para que la lista quede sobre fondo limpio (no sobre la imagen).
+      top.style.backgroundImage = "linear-gradient(180deg, rgba(8,8,12,.08) 0%, rgba(8,8,12,.48) 55%, var(--bg) 100%), url('"+L.fondo_carta+"')";
+      top.style.backgroundSize = 'cover';
+      top.style.backgroundPosition = 'center';
       top.classList.add('has-fondo');
     }
     top.style.display='block';
