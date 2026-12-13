@@ -509,7 +509,7 @@
       <div class="login-title">¿Quién sos?</div>
       <div class="login-sub">Tocá tu nombre para entrar</div>
       <div class="user-grid" id="userGrid"><p class="login-sub">Cargando…</p></div>
-      <button class="login-back" style="margin-top:16px;" onclick="pedirCambioLocal()">⎋ Cambiar de local</button>
+      <button class="btn btn-soft" style="margin-top:18px; max-width:300px; width:100%; margin-left:auto; margin-right:auto; display:block;" onclick="pedirCambioLocal()">⎋ Cerrar sesión / Cambiar de local</button>
       <div id="cambioLocalBox" class="hidden" style="margin-top:10px; max-width:280px; margin-left:auto; margin-right:auto;">
         <div class="login-sub" style="margin-bottom:6px;">Ingresá la clave del local para cambiar</div>
         <input id="cambioClave" type="password" placeholder="Clave del local" style="width:100%; padding:11px; border-radius:10px; font-size:16px; border:1px solid var(--line); background:var(--card); color:var(--ink);">
@@ -868,7 +868,7 @@ function aplicarColorMarca(color){
 }
 let roundAdds = {};              // productos agregados en esta ronda (para la comanda de cocina)
 let appConfig = { auto_comanda: true, consumo_pin: '' };  // opciones del sistema (tabla config)
-const APP_BUILD = "v32";  // 2026-12-12 (aclaracion por producto: ej "sin lechuga", va a cocina y ticket)
+const APP_BUILD = "v33";  // 2026-12-12 (boton visible cerrar sesion/cambiar de local en pantalla elegir usuario)
 
 /* ===================================================================
    Init
