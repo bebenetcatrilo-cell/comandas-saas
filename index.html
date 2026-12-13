@@ -24,7 +24,7 @@
   /* ===================== TOKENS (identidad Tardecita) ===================== */
   :root{
     --cream:#F5EEE1; --card:#FBF7EE; --ink:#3A2A1E; --ink-soft:#7A6552;
-    --gold:#C99431; --gold-deep:#A8761F; --terra:#C2643B; --terra-deep:#A24E2C;
+    --gold:#C99431; --gold-deep:#A8761F; --terra:#C2643B; --terra-deep:#A24E2C; --on-gold:#fff;
     --line:#E6DBC8; --danger:#B23B3B; --ok:#6E8B5B;
     --shadow:0 6px 20px rgba(58,42,30,.10);
     --radius:16px;
@@ -32,7 +32,7 @@
   /* ===== Tema WIK COMANDAS — oscuro / naranja (login y Wikend Bar) ===== */
   body.tema-wikend{
     --cream:#101014; --card:#1B1B22; --ink:#F5F5F5; --ink-soft:#9A9AA6;
-    --gold:#FF6B25; --gold-deep:#E25A12; --terra:#FF8A4D; --terra-deep:#F2772E;
+    --gold:#FF6B25; --gold-deep:#E25A12; --terra:#FF8A4D; --terra-deep:#F2772E; --on-gold:#fff;
     --line:#2C2C36; --danger:#F65C6E; --ok:#4ADE80;
     --shadow:0 8px 28px rgba(226,90,18,.20);
   }
@@ -50,7 +50,7 @@
   body.tema-wikend .btn-gold{ box-shadow:0 2px 10px rgba(0,0,0,.25), 0 0 16px rgba(255,255,255,.14); }
   body.tema-wikend .seg button.active{ box-shadow:0 0 12px rgba(255,255,255,.12); }
   body.tema-wikend .chip.active{ box-shadow:0 0 12px rgba(255,255,255,.12); }
-  body.tema-wikend .sb-item.active{ color:#fff; box-shadow:0 0 16px rgba(255,255,255,.14); }
+  body.tema-wikend .sb-item.active{ color:var(--on-gold); box-shadow:0 0 16px rgba(255,255,255,.14); }
   body.tema-wikend .mesa.ocupada, body.tema-wikend .gcard.ocupada{ box-shadow:0 0 16px rgba(255,255,255,.12); }
   /* halo blanco suave para los botones del color de identidad (ambos temas) */
   .btn-gold{ box-shadow:0 2px 8px rgba(0,0,0,.14), 0 0 10px rgba(255,255,255,.10); }
@@ -121,13 +121,13 @@
   .controls{display:flex; align-items:center; gap:8px; padding:12px 16px; flex-wrap:wrap;}
   .seg{display:inline-flex; background:var(--card); border-radius:12px; padding:3px; box-shadow:var(--shadow);}
   .seg button{padding:8px 14px; border-radius:9px; font-size:13px; font-weight:600; color:var(--ink-soft);}
-  .seg button.active{background:var(--gold); color:#fff;}
+  .seg button.active{background:var(--gold); color:var(--on-gold);}
   .ctrl-spacer{flex:1;}
   .btn{padding:10px 16px; border-radius:12px; font-size:14px; font-weight:600; box-shadow:var(--shadow);}
-  .btn-gold{background:var(--gold); color:#fff;}
+  .btn-gold{background:var(--gold); color:var(--on-gold);}
   .btn-soft{background:var(--card); color:var(--ink);}
   .btn-ghost{background:transparent; box-shadow:none; color:var(--ink-soft); text-decoration:underline;}
-  .btn-terra{background:var(--terra); color:#fff;}
+  .btn-terra{background:var(--terra); color:var(--on-gold);}
   .btn-danger{background:transparent; color:var(--danger); box-shadow:none; border:1px solid var(--danger);}
   .editbar{padding:6px 16px 0; color:var(--terra-deep); font-size:13px; font-weight:600; display:flex; align-items:center; gap:8px;}
 
@@ -241,7 +241,7 @@
   .pv-chips{display:flex; gap:8px; overflow-x:auto; padding:0 16px 12px;}
   .chip{flex:0 0 auto; padding:8px 14px; border-radius:20px; background:var(--card); box-shadow:var(--shadow); font-size:13px; font-weight:600; color:var(--ink-soft); white-space:nowrap;}
   @media (min-width:768px){ .pv-chips{ flex-wrap:wrap; overflow-x:visible; } }
-  .chip.active{background:var(--gold); color:#fff;}
+  .chip.active{background:var(--gold); color:var(--on-gold);}
   .pv-grid{flex:1; overflow:auto; display:grid; grid-template-columns:repeat(auto-fill,minmax(148px,1fr)); gap:10px; padding:0 16px 90px; align-content:start;}
   .pcard{position:relative; background:var(--card); border:1px solid var(--line); border-radius:14px; box-shadow:var(--shadow); padding:14px 12px; text-align:left; display:flex; flex-direction:column; gap:6px; min-height:86px; cursor:pointer;}
   .pcard:active{transform:scale(.97);}
@@ -272,7 +272,7 @@
   #adminView{flex:1; display:flex; flex-direction:column; min-height:100%;}
   .adm-tabs{display:flex; gap:8px; padding:0 16px 12px;}
   .adm-tabs button{flex:1; padding:10px; border-radius:12px; background:var(--card); box-shadow:var(--shadow); font-size:14px; font-weight:600; color:var(--ink-soft);}
-  .adm-tabs button.active{background:var(--gold); color:#fff;}
+  .adm-tabs button.active{background:var(--gold); color:var(--on-gold);}
   .adm-body{flex:1; overflow:auto; padding:0 16px 96px;}
   .adm-list{display:flex; flex-direction:column; gap:8px;}
   .adm-row{display:flex; align-items:center; gap:10px; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px 14px;}
@@ -317,7 +317,7 @@
   .rep-filters input{padding:11px 12px; border-radius:10px; border:1px solid var(--line); background:#fff; font-size:15px; color:var(--ink);}
   .seg-sm{display:inline-flex; background:var(--card); border-radius:10px; padding:3px; box-shadow:var(--shadow);}
   .seg-sm button{padding:7px 12px; border-radius:8px; font-size:13px; font-weight:600; color:var(--ink-soft);}
-  .seg-sm button.active{background:var(--gold); color:#fff;}
+  .seg-sm button.active{background:var(--gold); color:var(--on-gold);}
   .rep-line{display:flex; justify-content:space-between; padding:5px 0; font-size:14px;}
   .rep-line .lbl{color:var(--ink-soft);}
   .rep-find{display:flex; gap:8px; width:100%; align-items:center;}
@@ -357,7 +357,7 @@
   .sb-item{display:flex; align-items:center; gap:11px; width:100%; padding:9px 13px; border-radius:9px;
            font-size:14.5px; font-weight:500; color:rgba(245,238,225,.85); text-align:left; transition:background .15s;}
   .sb-item:active{background:rgba(255,255,255,.07);}
-  .sb-item.active{background:var(--gold); color:#33231A; font-weight:600;}
+  .sb-item.active{background:var(--gold); color:var(--on-gold); font-weight:600;}
   .sb-ico{font-size:17px; width:20px; text-align:center;}
   .sb-ico-img{width:24px; height:24px; object-fit:contain; flex:0 0 auto;}
   .sb-foot{padding:6px 12px 10px; border-top:1px solid rgba(255,255,255,.1);}
@@ -867,16 +867,24 @@ function darken(hex, f){
   const h=n=>('0'+Math.max(0,Math.min(255,n)).toString(16)).slice(-2);
   return '#'+h(r)+h(g)+h(b);
 }
+function onBrandColor(hex){
+  hex=String(hex||'').replace('#',''); if(hex.length===3) hex=hex.split('').map(c=>c+c).join('');
+  if(hex.length!==6) return '#fff';
+  const r=parseInt(hex.slice(0,2),16), g=parseInt(hex.slice(2,4),16), b=parseInt(hex.slice(4,6),16);
+  const L=(0.299*r+0.587*g+0.114*b)/255;
+  return L>0.6 ? '#1b1b1b' : '#fff';   // color clarito -> texto oscuro; oscuro -> texto blanco
+}
 function aplicarColorMarca(color){
   color=(color||'').trim(); if(!color) return;
   let st=document.getElementById('marcaColor');
   if(!st){ st=document.createElement('style'); st.id='marcaColor'; document.head.appendChild(st); }
   const deep=darken(color, 0.2);
-  st.textContent=':root,body.tema-wikend{--gold:'+color+';--gold-deep:'+deep+';--terra:'+color+';--terra-deep:'+deep+';}';
+  const onb=onBrandColor(color);
+  st.textContent=':root,body.tema-wikend{--gold:'+color+';--gold-deep:'+deep+';--terra:'+color+';--terra-deep:'+deep+';--on-gold:'+onb+';}';
 }
 let roundAdds = {};              // productos agregados en esta ronda (para la comanda de cocina)
 let appConfig = { auto_comanda: true, consumo_pin: '' };  // opciones del sistema (tabla config)
-const APP_BUILD = "v39";  // 2026-12-13 (toggle envios a domicilio si/no, wording claro; la pagina de pedido siempre anda)
+const APP_BUILD = "v40";  // 2026-12-13 (iconos y botones toman el color del local; texto se adapta (claro->oscuro) para legibilidad)
 
 /* ===================================================================
    Init

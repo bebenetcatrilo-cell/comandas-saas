@@ -7,7 +7,7 @@
 <link rel="icon" href="../icon-192.png">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <style>
-  :root{ --bg:#101014; --card:#17171d; --ink:#f3f3f5; --ink-soft:#a7a7b4; --line:#2a2a34; --brand:#FF6B25; }
+  :root{ --bg:#101014; --card:#17171d; --ink:#f3f3f5; --ink-soft:#a7a7b4; --line:#2a2a34; --brand:#FF6B25; --on-brand:#fff; }
   *{box-sizing:border-box;}
   body{margin:0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; background:var(--bg); color:var(--ink); padding-bottom:24px;}
   .wrap{max-width:640px; margin:0 auto;}
@@ -31,9 +31,11 @@
   .chips{display:flex; gap:8px; overflow-x:auto; padding:2px 16px 10px; -webkit-overflow-scrolling:touch; scrollbar-width:none;}
   .chips::-webkit-scrollbar{display:none;}
   .chip{flex:none; display:inline-flex; align-items:center; gap:6px; padding:7px 13px; border-radius:999px; border:1px solid var(--line); background:var(--card); color:var(--ink-soft); font-size:13px; font-weight:700; white-space:nowrap; cursor:pointer;}
-  .chip.on{background:var(--brand); color:#fff; border-color:var(--brand);}
-  .chip svg{width:16px; height:16px; flex:none; stroke:currentColor; stroke-width:1.7; fill:none; stroke-linecap:round; stroke-linejoin:round;}
-  .chip svg .f{fill:currentColor; stroke:none;}
+  .chip.on{background:var(--brand); color:var(--on-brand); border-color:var(--brand);}
+  .chip svg{width:16px; height:16px; flex:none; stroke:var(--brand); stroke-width:1.7; fill:none; stroke-linecap:round; stroke-linejoin:round;}
+  .chip svg .f{fill:var(--brand); stroke:none;}
+  .chip.on svg{stroke:var(--on-brand);}
+  .chip.on svg .f{fill:var(--on-brand);}
   .cat{padding:20px 16px 6px; font-size:14px; font-weight:800; text-transform:uppercase; letter-spacing:1.2px; color:var(--brand);}
   .item{display:flex; gap:12px; align-items:center; padding:11px 16px; border-bottom:1px solid var(--line);}
   .item .info{flex:1; min-width:0;}
@@ -91,6 +93,10 @@ const SLUG=slugDeURL();
 let PRODS=[], FILTRO='', CAT='', CATS=[];
 const money = n => '$'+Math.round(n||0).toLocaleString('es-AR');
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+function hexToRgb(h){ h=String(h||'').trim().replace('#',''); if(h.length===3) h=h.split('').map(x=>x+x).join(''); if(h.length!==6||/[^0-9a-f]/i.test(h)) return null; const n=parseInt(h,16); return {r:(n>>16)&255,g:(n>>8)&255,b:n&255}; }
+// color de texto legible sobre el color del local (oscuro si el color es claro, blanco si es oscuro)
+function onBrand(hex){ const c=hexToRgb(hex); if(!c) return '#fff'; const L=(0.299*c.r+0.587*c.g+0.114*c.b)/255; return L>0.6?'#1b1b1b':'#fff'; }
+function aplicarColor(color){ if(!color) return; const d=document.documentElement; d.style.setProperty('--brand',color); d.style.setProperty('--on-brand',onBrand(color)); }
 const _na = s => String(s==null?'':s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
 const ICONS={
  todas:'<svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>',
@@ -144,7 +150,7 @@ async function cargar(){
     const L = data && data.local;
     const P = (data && data.productos) || [];
     if(!L){ document.getElementById('estado').textContent='No encontramos este local.'; return; }
-    if(L.color){ document.documentElement.style.setProperty('--brand', L.color); }
+    if(L.color){ aplicarColor(L.color); }
     document.getElementById('hNom').textContent = L.nombre||'';
     document.title = 'Carta de '+(L.nombre||'');
     if(L.direccion){ document.getElementById('hDir').textContent='📍 '+L.direccion; }
