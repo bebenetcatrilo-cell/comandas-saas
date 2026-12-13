@@ -26,9 +26,14 @@
   header.top .dir{font-size:13px; color:var(--ink-soft); margin-top:4px;}
   .tag{display:inline-block; margin-top:8px; font-size:12px; font-weight:700; padding:3px 10px; border-radius:999px;
     background:color-mix(in srgb, var(--brand) 18%, transparent); color:var(--brand);}
-  .buscador{position:sticky; top:0; z-index:20; background:var(--bg); padding:10px 16px; border-bottom:1px solid var(--line);}
+  #controls{position:sticky; top:0; z-index:20; background:var(--bg); border-bottom:1px solid var(--line);}
+  .buscador{padding:10px 16px 6px;}
   .buscador .q{width:100%; padding:12px 14px; border-radius:12px; border:1px solid var(--line); background:var(--card); color:var(--ink); font-size:15px; outline:none;}
   .buscador .q:focus{border-color:var(--brand);}
+  .chips{display:flex; gap:8px; overflow-x:auto; padding:2px 16px 10px; -webkit-overflow-scrolling:touch; scrollbar-width:none;}
+  .chips::-webkit-scrollbar{display:none;}
+  .chip{flex:none; padding:7px 13px; border-radius:999px; border:1px solid var(--line); background:var(--card2); color:var(--ink-soft); font-size:13px; font-weight:700; white-space:nowrap; cursor:pointer;}
+  .chip.on{background:var(--brand); color:#fff; border-color:var(--brand);}
   .cat{padding:16px 16px 4px; font-size:13px; font-weight:800; text-transform:uppercase; letter-spacing:1px; color:var(--ink-soft);}
   .prod{display:flex; gap:12px; align-items:flex-start; padding:12px 16px; border-bottom:1px solid var(--line);}
   .prod .thumb{flex:none; width:74px; height:74px; border-radius:12px; object-fit:contain; background:var(--card2); border:1px solid var(--line);}
@@ -83,8 +88,9 @@
     <div class="dir" id="hDir"></div>
     <div class="tag">🛵 Pedí online</div>
   </header>
-  <div class="buscador" id="buscador" style="display:none;">
-    <input id="qInput" class="q" type="search" placeholder="🔍 Buscar producto…" oninput="filtrar(this.value)" autocomplete="off">
+  <div id="controls" style="display:none;">
+    <div class="buscador"><input id="qInput" class="q" type="search" placeholder="🔍 Buscar producto…" oninput="filtrar(this.value)" autocomplete="off"></div>
+    <div class="chips" id="chips"></div>
   </div>
   <div id="avisoDel" style="display:none; margin:10px 16px 0; padding:11px 14px; border-radius:12px; background:color-mix(in srgb, var(--brand) 14%, transparent); border:1px solid var(--brand); color:var(--ink); font-size:13.5px; font-weight:600;">🛵 Por ahora <b>no hacemos envíos</b>. Podés pedir <b>para retirar en el local</b>.</div>
   <div id="lista"></div>
@@ -114,10 +120,18 @@ function slugDeURL(){
   return (s||'').trim().toLowerCase();
 }
 const SLUG = slugDeURL();
-let LOCAL=null, PRODS=[], CART={}, FILTRO='', DELIVERY_ON=true;
+let LOCAL=null, PRODS=[], CART={}, FILTRO='', CAT='', CATS=[], DELIVERY_ON=true;
 const money = n => '$'+Math.round(n||0).toLocaleString('es-AR');
 const _na = s => String(s==null?'':s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
-function filtrar(v){ FILTRO=_na(v); render(); }
+function filtrar(v){ FILTRO=_na(v); if(FILTRO){ CAT=''; renderChips(); } render(); }
+function setCat(c){ CAT=c; renderChips(); render(); window.scrollTo({top:0}); }
+function renderChips(){
+  CATS=[]; PRODS.forEach(p=>{ const c=p.categoria||'Varios'; if(!CATS.includes(c)) CATS.push(c); });
+  let h='<button class="chip'+(CAT===''?' on':'')+'" data-c="">Todas</button>';
+  CATS.forEach(c=>{ h+='<button class="chip'+(CAT===c?' on':'')+'" data-c="'+esc(c)+'">'+esc(c)+'</button>'; });
+  const el=document.getElementById('chips'); el.innerHTML=h;
+  el.querySelectorAll('.chip').forEach(b=> b.onclick=()=> setCat(b.getAttribute('data-c')||'') );
+}
 // Arma el numero para wa.me con el codigo de pais de Argentina (54 9) si falta.
 function waNumero(raw){
   let n = String(raw||'').replace(/[^0-9]/g,'');
@@ -160,7 +174,8 @@ async function cargar(){
     DELIVERY_ON = (LOCAL.delivery_activo !== false);
     TIPO = DELIVERY_ON ? 'delivery' : 'retiro';
     if(!DELIVERY_ON){ document.getElementById('avisoDel').style.display='block'; }
-    document.getElementById('buscador').style.display='block';
+    document.getElementById('controls').style.display='block';
+    renderChips();
     render();
   }catch(e){ document.getElementById('estado').textContent='No se pudo cargar la carta. Probá de nuevo.'; console.error(e); }
 }
@@ -168,7 +183,9 @@ async function cargar(){
 function render(){
   document.getElementById('estado').style.display='none';
   const cont=document.getElementById('lista');
-  const lista = FILTRO ? PRODS.filter(p=> _na(p.nombre).includes(FILTRO) || _na(p.descripcion).includes(FILTRO) || _na(p.categoria).includes(FILTRO)) : PRODS;
+  let lista = PRODS;
+  if(CAT) lista = lista.filter(p=> (p.categoria||'Varios')===CAT);
+  if(FILTRO) lista = lista.filter(p=> _na(p.nombre).includes(FILTRO) || _na(p.descripcion).includes(FILTRO) || _na(p.categoria).includes(FILTRO));
   if(!lista.length){
     cont.innerHTML='<div class="msg">No encontramos "'+esc(FILTRO)+'". Probá con otra palabra.</div>';
     document.getElementById('barra').style.display='block'; pintarCart(); return;

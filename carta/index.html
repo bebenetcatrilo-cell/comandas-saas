@@ -23,6 +23,15 @@
   .tag{display:inline-block; margin-top:8px; font-size:12px; font-weight:700; padding:3px 12px; border-radius:999px;
     background:color-mix(in srgb, var(--brand) 18%, transparent); color:var(--brand);}
   header.top.has-fondo .tag{background:rgba(0,0,0,.35); color:#fff;}
+  #controls{position:sticky; top:0; z-index:20; background:var(--bg); border-bottom:1px solid var(--line);}
+  body.con-fondo #controls{background:rgba(12,12,16,.92); backdrop-filter:blur(5px);}
+  .buscador{padding:10px 16px 6px;}
+  .buscador .q{width:100%; padding:11px 14px; border-radius:12px; border:1px solid var(--line); background:var(--card); color:var(--ink); font-size:15px; outline:none;}
+  .buscador .q:focus{border-color:var(--brand);}
+  .chips{display:flex; gap:8px; overflow-x:auto; padding:2px 16px 10px; -webkit-overflow-scrolling:touch; scrollbar-width:none;}
+  .chips::-webkit-scrollbar{display:none;}
+  .chip{flex:none; padding:7px 13px; border-radius:999px; border:1px solid var(--line); background:var(--card); color:var(--ink-soft); font-size:13px; font-weight:700; white-space:nowrap; cursor:pointer;}
+  .chip.on{background:var(--brand); color:#fff; border-color:var(--brand);}
   .cat{padding:20px 16px 6px; font-size:14px; font-weight:800; text-transform:uppercase; letter-spacing:1.2px; color:var(--brand);}
   .item{display:flex; gap:12px; align-items:center; padding:11px 16px; border-bottom:1px solid var(--line);}
   .item .info{flex:1; min-width:0;}
@@ -55,6 +64,10 @@
     <div class="dir" id="hDir"></div>
     <div class="tag">📖 Nuestra carta</div>
   </header>
+  <div id="controls" style="display:none;">
+    <div class="buscador"><input id="qInput" class="q" type="search" placeholder="🔍 Buscar producto…" oninput="filtrar(this.value)" autocomplete="off"></div>
+    <div class="chips" id="chips"></div>
+  </div>
   <div id="lista"></div>
   <div id="estado" class="msg">Cargando carta…</div>
 </div>
@@ -73,8 +86,19 @@ function slugDeURL(){
   return (s||'').trim().toLowerCase();
 }
 const SLUG=slugDeURL();
+let PRODS=[], FILTRO='', CAT='', CATS=[];
 const money = n => '$'+Math.round(n||0).toLocaleString('es-AR');
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+const _na = s => String(s==null?'':s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+function filtrar(v){ FILTRO=_na(v); if(FILTRO){ CAT=''; renderChips(); } render(); }
+function setCat(c){ CAT=c; renderChips(); render(); window.scrollTo({top:0}); }
+function renderChips(){
+  CATS=[]; PRODS.forEach(p=>{ const c=p.categoria||'Varios'; if(!CATS.includes(c)) CATS.push(c); });
+  let h='<button class="chip'+(CAT===''?' on':'')+'" data-c="">Todas</button>';
+  CATS.forEach(c=>{ h+='<button class="chip'+(CAT===c?' on':'')+'" data-c="'+esc(c)+'">'+esc(c)+'</button>'; });
+  const el=document.getElementById('chips'); el.innerHTML=h;
+  el.querySelectorAll('.chip').forEach(b=> b.onclick=()=> setCat(b.getAttribute('data-c')||'') );
+}
 
 async function cargar(){
   if(!SLUG){ document.getElementById('estado').textContent='Link inválido.'; return; }
@@ -99,12 +123,20 @@ async function cargar(){
     }
     top.style.display='block';
     if(!P.length){ document.getElementById('estado').innerHTML='El local todavía no cargó su carta.'; return; }
-    render(P);
+    PRODS=P;
+    document.getElementById('controls').style.display='block';
+    renderChips();
+    render();
   }catch(e){ document.getElementById('estado').textContent='No se pudo cargar la carta.'; console.error(e); }
 }
-function render(P){
+function render(){
   document.getElementById('estado').style.display='none';
-  const cats={}; P.forEach(p=>{ const c=p.categoria||'Varios'; (cats[c]=cats[c]||[]).push(p); });
+  let lista = PRODS;
+  if(CAT) lista = lista.filter(p=> (p.categoria||'Varios')===CAT);
+  if(FILTRO) lista = lista.filter(p=> _na(p.nombre).includes(FILTRO) || _na(p.descripcion).includes(FILTRO) || _na(p.categoria).includes(FILTRO));
+  const cont=document.getElementById('lista');
+  if(!lista.length){ cont.innerHTML='<div class="msg">No encontramos nada con eso.</div>'; return; }
+  const cats={}; lista.forEach(p=>{ const c=p.categoria||'Varios'; (cats[c]=cats[c]||[]).push(p); });
   let html='';
   Object.keys(cats).forEach(cat=>{
     html+='<div class="cat">'+esc(cat)+'</div>';
@@ -118,7 +150,7 @@ function render(P){
         + '</div>'+precio+thumb+'</div>';
     });
   });
-  document.getElementById('lista').innerHTML=html;
+  cont.innerHTML=html;
 }
 cargar();
 </script>
