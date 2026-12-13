@@ -26,6 +26,9 @@
   header.top .dir{font-size:13px; color:var(--ink-soft); margin-top:4px;}
   .tag{display:inline-block; margin-top:8px; font-size:12px; font-weight:700; padding:3px 10px; border-radius:999px;
     background:color-mix(in srgb, var(--brand) 18%, transparent); color:var(--brand);}
+  .buscador{position:sticky; top:0; z-index:20; background:var(--bg); padding:10px 16px; border-bottom:1px solid var(--line);}
+  .buscador .q{width:100%; padding:12px 14px; border-radius:12px; border:1px solid var(--line); background:var(--card); color:var(--ink); font-size:15px; outline:none;}
+  .buscador .q:focus{border-color:var(--brand);}
   .cat{padding:16px 16px 4px; font-size:13px; font-weight:800; text-transform:uppercase; letter-spacing:1px; color:var(--ink-soft);}
   .prod{display:flex; gap:12px; align-items:flex-start; padding:12px 16px; border-bottom:1px solid var(--line);}
   .prod .thumb{flex:none; width:74px; height:74px; border-radius:12px; object-fit:contain; background:var(--card2); border:1px solid var(--line);}
@@ -80,6 +83,9 @@
     <div class="dir" id="hDir"></div>
     <div class="tag">🛵 Pedí online</div>
   </header>
+  <div class="buscador" id="buscador" style="display:none;">
+    <input id="qInput" class="q" type="search" placeholder="🔍 Buscar producto…" oninput="filtrar(this.value)" autocomplete="off">
+  </div>
   <div id="lista"></div>
   <div id="estado" class="msg">Cargando carta…</div>
 </div>
@@ -107,8 +113,21 @@ function slugDeURL(){
   return (s||'').trim().toLowerCase();
 }
 const SLUG = slugDeURL();
-let LOCAL=null, PRODS=[], CART={};
+let LOCAL=null, PRODS=[], CART={}, FILTRO='';
 const money = n => '$'+Math.round(n||0).toLocaleString('es-AR');
+const _na = s => String(s==null?'':s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+function filtrar(v){ FILTRO=_na(v); render(); }
+// Arma el numero para wa.me con el codigo de pais de Argentina (54 9) si falta.
+function waNumero(raw){
+  let n = String(raw||'').replace(/[^0-9]/g,'');
+  if(!n) return '';
+  if(n.startsWith('00')) n = n.slice(2);
+  if(n.startsWith('54')){ let r=n.slice(2); if(r.startsWith('0')) r=r.slice(1); if(r.startsWith('15')) r=r.slice(2); if(!r.startsWith('9')) r='9'+r; return '54'+r; }
+  if(n.startsWith('0')) n=n.slice(1);
+  if(n.startsWith('15')) n=n.slice(2);
+  if(n.startsWith('9')) return '54'+n;
+  return '549'+n;
+}
 
 async function cargar(){
   if(!SLUG){ document.getElementById('estado').textContent='Link inválido. Pedile al local el link correcto.'; return; }
@@ -137,6 +156,7 @@ async function cargar(){
       document.getElementById('estado').innerHTML='El local todavía no cargó su carta. Volvé más tarde 🙌';
       return;
     }
+    document.getElementById('buscador').style.display='block';
     render();
   }catch(e){ document.getElementById('estado').textContent='No se pudo cargar la carta. Probá de nuevo.'; console.error(e); }
 }
@@ -144,7 +164,12 @@ async function cargar(){
 function render(){
   document.getElementById('estado').style.display='none';
   const cont=document.getElementById('lista');
-  const cats={}; PRODS.forEach(p=>{ const c=p.categoria||'Varios'; (cats[c]=cats[c]||[]).push(p); });
+  const lista = FILTRO ? PRODS.filter(p=> _na(p.nombre).includes(FILTRO) || _na(p.descripcion).includes(FILTRO) || _na(p.categoria).includes(FILTRO)) : PRODS;
+  if(!lista.length){
+    cont.innerHTML='<div class="msg">No encontramos "'+esc(FILTRO)+'". Probá con otra palabra.</div>';
+    document.getElementById('barra').style.display='block'; pintarCart(); return;
+  }
+  const cats={}; lista.forEach(p=>{ const c=p.categoria||'Varios'; (cats[c]=cats[c]||[]).push(p); });
   let html='';
   Object.keys(cats).forEach(cat=>{
     html+='<div class="cat">'+esc(cat)+'</div>';
@@ -261,22 +286,24 @@ function mostrarErr(m){ const e=document.getElementById('chkErr'); e.textContent
 
 function pantallaOk(data, datos){
   const tot = data && data.total;
-  let waBtn='';
+  let waBtn='', fono='';
   if(LOCAL.telefono){
-    const fono = String(LOCAL.telefono).replace(/[^0-9]/g,'');
+    fono = waNumero(LOCAL.telefono);
     let txt = '*Nuevo pedido - '+LOCAL.nombre+'*\n\n';
     Object.values(CART).forEach(c=>{ txt+='• '+c.cant+' x '+c.prod.nombre+(c.nota?(' ('+c.nota+')'):'')+'\n'; });
     txt+='\nTotal: '+money(tot)+'\n';
     txt+=(TIPO==='delivery' ? ('Delivery a: '+datos.dir) : 'Para retirar en el local')+'\n';
     txt+='Cliente: '+datos.nombre+(datos.tel?(' - '+datos.tel):'');
-    waBtn='<a class="wa" target="_blank" href="https://wa.me/'+fono+'?text='+encodeURIComponent(txt)+'">💬 Avisar por WhatsApp</a>';
+    const href='https://wa.me/'+fono+'?text='+encodeURIComponent(txt);
+    waBtn='<a id="waLink" class="wa" style="width:100%; justify-content:center; margin-top:4px;" target="_blank" href="'+href+'">💬 Enviá tu pedido por WhatsApp</a>';
   }
   const ov=document.getElementById('ovChk');
   ov.innerHTML=`<div class="sheet"><div class="ok-box">
     <div class="big">✅</div>
-    <h2>¡Pedido enviado!</h2>
-    <p style="color:var(--ink-soft); margin:0 0 6px;">${esc(LOCAL.nombre)} ya lo recibió y lo está preparando.</p>
-    <p style="font-weight:800; font-size:18px; margin-top:14px;">Total: ${money(tot)}</p>
+    <h2>¡Pedido cargado!</h2>
+    ${fono?'<p style="color:var(--ink-soft); margin:0 0 10px;">Tocá el botón verde para <b>mandar tu pedido al local por WhatsApp</b> y confirmarlo.</p>'
+          :`<p style="color:var(--ink-soft); margin:0 0 6px;">${esc(LOCAL.nombre)} ya lo recibió y lo está preparando.</p>`}
+    <p style="font-weight:800; font-size:18px; margin-top:6px;">Total: ${money(tot)}</p>
     <p style="color:var(--ink-soft); font-size:14px;">${TIPO==='delivery'?('🛵 Envío a: '+esc(datos.dir)):'🏠 Para retirar en el local'}</p>
     ${waBtn}
     <button class="lnk" onclick="location.reload()">Hacer otro pedido</button>
