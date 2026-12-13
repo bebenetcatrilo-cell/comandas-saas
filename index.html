@@ -868,7 +868,7 @@ function aplicarColorMarca(color){
 }
 let roundAdds = {};              // productos agregados en esta ronda (para la comanda de cocina)
 let appConfig = { auto_comanda: true, consumo_pin: '' };  // opciones del sistema (tabla config)
-const APP_BUILD = "v34";  // 2026-12-12 (cerrar sesion directo sin clave del local, solo confirmacion)
+const APP_BUILD = "v35";  // 2026-12-12 (borrar producto = borrado blando: se oculta pero no rompe tickets viejos)
 
 /* ===================================================================
    Init
@@ -896,6 +896,7 @@ const HELP=[
  {q:'¿Qué es la pantalla de cocina?', a:'Es la pantalla donde la cocina ve las comandas en vivo y las va marcando como listas. Se entra con un usuario de rol "Pantalla" y su PIN (lo crea el encargado desde Menú → Mozos).', tags:'cocina pantalla kds comandas monitor display'},
  {q:'¿Cómo le pongo una aclaración a un producto? (ej: sin lechuga)', a:'Dentro de la mesa, en cada producto cargado tenés el botón "✏️ Aclaración". Tocalo, escribís lo que pidió el cliente (ej: sin lechuga, bien cocida, sin sal) y Guardás. La aclaración aparece en la comanda de la cocina y en el ticket. Si hay varias unidades iguales, la aclaración se aplica a 1 sola. Ojo: ponela ANTES de mandar la comanda a la cocina; si ya la mandaste, se corrige el ticket pero el cambio a la cocina avisale a mano.', tags:'aclaracion nota sin lechuga detalle pedido especial modificacion cocina observacion comentario'},
  {q:'¿Cómo cargo un producto nuevo?', a:'Menú → Productos → "+ Nuevo". Ponés nombre, precio, categoría y si va a la cocina.', tags:'producto cargar nuevo crear agregar menu carta'},
+ {q:'¿Cómo borro un producto?', a:'Menú → Productos → tocás el producto → abajo "🗑 Borrar producto". Desaparece de la lista de productos y de las cartas (carta y delivery). El historial de ventas y los tickets viejos NO se tocan, así que no rompe nada. Si lo borraste sin querer, cargalo de nuevo como producto nuevo.', tags:'borrar eliminar producto sacar quitar menu carta papelera'},
  {q:'¿Cómo cambio un precio?', a:'Menú → Productos → tocás el producto → cambiás el precio → Guardar.', tags:'precio cambiar modificar actualizar editar producto valor'},
  {q:'¿Cómo pongo un producto en la carta o en delivery?', a:'En cada producto hay un interruptor "en carta" y otro "en delivery". Activalos para que el producto salga en el link de pedido.', tags:'carta delivery marcar activar mostrar producto link interruptor'},
  {q:'¿Cómo manejo el stock de la cocina?', a:'Menú → Stock cocina. Cargás los insumos y el sistema los va descontando según la receta de cada producto cuando se vende.', tags:'stock insumos cocina inventario receta descontar'},
@@ -3326,7 +3327,7 @@ async function loadAdmin(){
   document.getElementById('admAdd').innerHTML='';
   try{
     if(adminTab==='productos'){
-      const {data,error}=await sb.from('productos').select('*').order('categoria').order('nombre');
+      const {data,error}=await sb.from('productos').select('*').eq('eliminado',false).order('categoria').order('nombre');
       if(error) throw error; admProductos=data||[]; renderAdminProductos();
     } else if(adminTab==='mozos'){
       let {data,error}=await sb.from('usuarios').select('id,nombre,rol,activo,genero').order('id');
@@ -3530,11 +3531,12 @@ function editProducto(id){
   if(id){
     const nomActual=ov.querySelector('#_n').value.trim();
     ov.querySelector('#_del').onclick=()=>{
-      modalConfirm('Borrar producto', '¿Seguro que querés borrar "'+(nomActual||'este producto')+'"? Se saca de la carta y del sistema. El historial de ventas no se toca.', async ()=>{
+      modalConfirm('Borrar producto', '¿Seguro que querés borrar "'+(nomActual||'este producto')+'"? Se saca de la lista de productos y de las cartas. El historial de ventas no se toca.', async ()=>{
         try{
+          // Borrado blando: la fila queda (para no romper tickets viejos), pero se oculta de todos lados.
           await sb.from('producto_receta').delete().eq('producto_id', id);
           await sb.from('producto_fotos').delete().eq('producto_id', id);
-          const {error}=await sb.from('productos').delete().eq('id', id);
+          const {error}=await sb.from('productos').update({eliminado:true, activo:false}).eq('id', id);
           if(error) throw error;
           productosCache=null; ov.remove(); toast('Producto borrado ✓'); loadAdmin();
         }catch(e){ toast('No se pudo borrar.'); console.error(e); }
