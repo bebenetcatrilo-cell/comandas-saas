@@ -810,6 +810,7 @@
    =================================================================== */
 let sb = null;
 let currentUser = null;          // {id, nombre, rol}
+let sessionReload = false;       // evita recargas repetidas si la sesion se cayo
 let mesas = [];                  // todas las mesas activas
 let openByMesa = {};             // mesa_id -> venta abierta
 let openDeliveries = [];         // ventas de delivery abiertas (sin mesa)
@@ -868,7 +869,7 @@ function aplicarColorMarca(color){
 }
 let roundAdds = {};              // productos agregados en esta ronda (para la comanda de cocina)
 let appConfig = { auto_comanda: true, consumo_pin: '' };  // opciones del sistema (tabla config)
-const APP_BUILD = "v36";  // 2026-12-12 (fotos de producto sin recorte: contain, centradas, imagen completa)
+const APP_BUILD = "v37";  // 2026-12-13 (red de seguridad: si la sesion del local se cae, reconecta/re-loguea en vez de mostrar vacio)
 
 /* ===================================================================
    Init
@@ -1849,6 +1850,13 @@ function goMesas(){
    =================================================================== */
 async function loadMesas(){
   try{
+    // Red de seguridad: si la sesion del local se cayo/vencio, no mostramos todo vacio
+    // (parece que se borraron las mesas). Recargamos para re-loguear o refrescar la sesion.
+    const { data:ses } = await sb.auth.getSession();
+    if(!ses || !ses.session){
+      if(!sessionReload){ sessionReload=true; toast('Se cerró la sesión. Reconectando…'); location.reload(); }
+      return;
+    }
     const [{data:ms, error:e1}, {data:vs, error:e2}, {data:us, error:e3}, {data:cj}] = await Promise.all([
       sb.from('mesas').select('*').eq('activa',true).order('id'),
       sb.from('ventas').select('*').eq('estado','abierta'),
