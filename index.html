@@ -659,6 +659,13 @@
       <h2>🛵 Delivery</h2>
     </div>
     <div class="mv-body">
+      <div id="dvToggleCard" style="background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; margin-bottom:14px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+        <div style="flex:1; min-width:180px;">
+          <div style="font-weight:800; margin-bottom:3px;">🛵 Delivery (envíos a domicilio)</div>
+          <div id="dvEstado" style="font-size:13px; color:var(--ink-soft);">—</div>
+        </div>
+        <button id="dvToggleBtn" class="btn btn-soft" onclick="toggleDeliveryActivo()">—</button>
+      </div>
       <div id="dvLinkCard" style="background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; margin-bottom:14px;">
         <div style="font-weight:800; margin-bottom:4px;">🔗 Link para que tus clientes pidan solos</div>
         <div class="s" style="font-size:12px; color:var(--ink-soft); margin-bottom:8px;">Compartilo por WhatsApp, Instagram o pegalo donde quieras.</div>
@@ -869,7 +876,7 @@ function aplicarColorMarca(color){
 }
 let roundAdds = {};              // productos agregados en esta ronda (para la comanda de cocina)
 let appConfig = { auto_comanda: true, consumo_pin: '' };  // opciones del sistema (tabla config)
-const APP_BUILD = "v37";  // 2026-12-13 (red de seguridad: si la sesion del local se cae, reconecta/re-loguea en vez de mostrar vacio)
+const APP_BUILD = "v38";  // 2026-12-13 (toggle delivery on/off: boton en seccion Delivery, la pagina de pedido lo respeta)
 
 /* ===================================================================
    Init
@@ -893,6 +900,7 @@ const HELP=[
  {q:'¿Cómo pongo una clave al Consumo personal?', a:'Menú → Opciones → "Clave para Consumo personal". Si la dejás vacía, no pide clave; si ponés una, la pide antes de cada consumo.', tags:'clave consumo personal contraseña proteger seguridad'},
  {q:'¿Cómo cargo un delivery a mano?', a:'Menú → Delivery → "+ Nuevo delivery". Cargás nombre, teléfono y dirección, y después le sumás los productos igual que a una mesa.', tags:'delivery pedido domicilio nuevo manual telefono direccion'},
  {q:'¿Qué es el link para que los clientes pidan solos?', a:'En Delivery hay un link propio de tu local. Lo compartís por WhatsApp o Instagram y tus clientes arman el pedido solos; entra directo a tu Delivery. Podés copiarlo, compartirlo o mostrar el QR.', tags:'link autopedido pedir solos clientes online carta qr compartir whatsapp'},
+ {q:'¿Cómo activo o desactivo el delivery (envíos)?', a:'Menú → Delivery → arriba de todo tenés el botón "Desactivar delivery / Activar delivery". Cuando lo desactivás, los clientes que entran al link solo pueden pedir PARA RETIRAR (les aparece un aviso de que no hay envíos). Cuando lo activás, vuelven a poder pedir envío a domicilio. Es un botón para prender y apagar según el día o el momento.', tags:'delivery activar desactivar envio prender apagar sin delivery retiro toggle boton'},
  {q:'Cargué un producto pero no aparece en el link de pedido', a:'El producto tiene que estar Activo y marcado "en carta" o "en delivery". Si no está marcado, no sale en el link. (Y si tiene precio en $0 conviene ponerle el precio primero.)', tags:'link carta no aparece producto delivery mostrar precio activar'},
  {q:'¿Qué es la pantalla de cocina?', a:'Es la pantalla donde la cocina ve las comandas en vivo y las va marcando como listas. Se entra con un usuario de rol "Pantalla" y su PIN (lo crea el encargado desde Menú → Mozos).', tags:'cocina pantalla kds comandas monitor display'},
  {q:'¿Cómo le pongo una aclaración a un producto? (ej: sin lechuga)', a:'Dentro de la mesa, en cada producto cargado tenés el botón "✏️ Aclaración". Tocalo, escribís lo que pidió el cliente (ej: sin lechuga, bien cocida, sin sal) y Guardás. La aclaración aparece en la comanda de la cocina y en el ticket. Si hay varias unidades iguales, la aclaración se aplica a 1 sola. Ojo: ponela ANTES de mandar la comanda a la cocina; si ya la mandaste, se corrige el ticket pero el cambio a la cocina avisale a mano.', tags:'aclaracion nota sin lechuga detalle pedido especial modificacion cocina observacion comentario'},
@@ -2236,7 +2244,33 @@ function goDelivery(){
   setActiveMenu('delivery');
   const el=document.getElementById('dvLink'); if(el) el.textContent=linkPedido();
   const elc=document.getElementById('dvCartaLink'); if(elc) elc.textContent=linkCarta();
+  renderDeliveryToggle();
   loadMesas();   // refresca y llama renderDeliveryList
+}
+function renderDeliveryToggle(){
+  const on = !(CLIENTE && CLIENTE.delivery_activo===false);
+  const est=document.getElementById('dvEstado'); const btn=document.getElementById('dvToggleBtn');
+  if(!est || !btn) return;
+  if(on){
+    est.innerHTML='✅ <b style="color:var(--ok);">Activado</b> — los clientes pueden pedir envío a domicilio desde el link.';
+    btn.textContent='Desactivar delivery'; btn.className='btn btn-danger';
+  } else {
+    est.innerHTML='⛔ <b style="color:var(--danger);">Desactivado</b> — los clientes solo pueden pedir para retirar en el local.';
+    btn.textContent='Activar delivery'; btn.className='btn btn-gold';
+  }
+}
+async function toggleDeliveryActivo(){
+  if(!CLIENTE) return;
+  const nuevo = (CLIENTE.delivery_activo===false); // si estaba off -> on, si estaba on -> off
+  const btn=document.getElementById('dvToggleBtn'); if(btn){ btn.disabled=true; }
+  try{
+    const { error } = await sb.from('clientes').update({delivery_activo:nuevo}).eq('id', CLIENTE.id);
+    if(error) throw error;
+    CLIENTE.delivery_activo = nuevo;
+    renderDeliveryToggle();
+    toast(nuevo ? 'Delivery ACTIVADO ✓ Los clientes ya pueden pedir envío.' : 'Delivery DESACTIVADO. Los clientes solo pueden pedir para retirar.');
+  }catch(e){ toast('No se pudo cambiar el delivery.'); console.error(e); }
+  finally{ if(btn) btn.disabled=false; }
 }
 function linkPedido(){
   const slug=(CLIENTE && CLIENTE.slug) || '';
