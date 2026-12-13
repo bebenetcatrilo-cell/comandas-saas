@@ -509,7 +509,7 @@
       <div class="login-title">¿Quién sos?</div>
       <div class="login-sub">Tocá tu nombre para entrar</div>
       <div class="user-grid" id="userGrid"><p class="login-sub">Cargando…</p></div>
-      <button class="btn btn-soft" style="margin-top:18px; max-width:300px; width:100%; margin-left:auto; margin-right:auto; display:block;" onclick="pedirCambioLocal()">⎋ Cerrar sesión / Cambiar de local</button>
+      <button class="btn btn-soft" style="margin-top:18px; max-width:300px; width:100%; margin-left:auto; margin-right:auto; display:block;" onclick="cerrarSesionLocal()">⎋ Cerrar sesión</button>
       <div id="cambioLocalBox" class="hidden" style="margin-top:10px; max-width:280px; margin-left:auto; margin-right:auto;">
         <div class="login-sub" style="margin-bottom:6px;">Ingresá la clave del local para cambiar</div>
         <input id="cambioClave" type="password" placeholder="Clave del local" style="width:100%; padding:11px; border-radius:10px; font-size:16px; border:1px solid var(--line); background:var(--card); color:var(--ink);">
@@ -868,7 +868,7 @@ function aplicarColorMarca(color){
 }
 let roundAdds = {};              // productos agregados en esta ronda (para la comanda de cocina)
 let appConfig = { auto_comanda: true, consumo_pin: '' };  // opciones del sistema (tabla config)
-const APP_BUILD = "v33";  // 2026-12-12 (boton visible cerrar sesion/cambiar de local en pantalla elegir usuario)
+const APP_BUILD = "v34";  // 2026-12-12 (cerrar sesion directo sin clave del local, solo confirmacion)
 
 /* ===================================================================
    Init
@@ -908,7 +908,7 @@ const HELP=[
  {q:'¿Cómo instalo la app en el celular?', a:'Al abrir el sistema desde el celu aparece un cartel "Instalar". En iPhone: tocás Compartir → "Agregar a inicio". Queda con su ícono y se abre como una app.', tags:'instalar app celular telefono pwa icono bajar descargar'},
  {q:'¿Cómo imprimo los tickets?', a:'Con una Sunmi imprime en su impresora interna. Con PC, dejás una compu del mostrador como "estación de impresión" (Menú → Opciones → "Imprimir en ESTA compu") y esa máquina imprime sola lo que mandan los demás.', tags:'imprimir ticket impresora sunmi estacion mostrador comanda papel'},
  {q:'¿Dónde veo las ventas del día (reportes)?', a:'Menú → Reportes. Ves las ventas del día, por mozo y por forma de pago, y podés reimprimir tickets.', tags:'reportes ventas informe dia totales plata recaudacion'},
- {q:'¿Cómo cierro sesión o cambio de local?', a:'Menú → Cerrar sesión. Para cambiar de local se pide la clave del local, así nadie lo cierra sin querer.', tags:'cerrar sesion salir cambiar local logout desloguear'},
+ {q:'¿Cómo cierro sesión o cambio de local?', a:'Desde el menú lateral → "Cerrar sesión", o en la pantalla de elegir usuario ("¿Quién sos?") con el botón "⎋ Cerrar sesión". Te pide una confirmación y salís. Para entrar a otro local, después ponés el usuario y la clave de ese local.', tags:'cerrar sesion salir cambiar local logout desloguear comercio bar'},
  {q:'No me deja cobrar / me da error', a:'Primero fijate que la caja esté abierta (Menú → Caja). Si el error sigue, anotá qué dice exactamente y pasáselo al administrador del sistema.', tags:'error no cobra no deja problema falla no funciona'}
 ];
 function _normA(s){ return (s||'').toString().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''); }
@@ -1136,6 +1136,9 @@ function aplicarMarca(){
 async function cerrarLocal(){
   try{ await sb.auth.signOut(); }catch(e){}
   location.reload();
+}
+function cerrarSesionLocal(){
+  modalConfirm('Cerrar sesión', 'Vas a salir del local. Después vas a tener que entrar con el usuario y la clave del local. ¿Cerrar sesión?', cerrarLocal);
 }
 function pedirCambioLocal(){
   const box=document.getElementById('cambioLocalBox');
