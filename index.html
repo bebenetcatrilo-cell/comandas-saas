@@ -586,6 +586,13 @@
           <label class="adm-l">Vence el<input id="aeVence" class="adm-i" type="date"></label>
           <label class="adm-l">Dirección (sale en el ticket)<input id="aeDir" class="adm-i" placeholder="Calle 123, Localidad"></label>
           <label class="adm-l">WhatsApp del local<input id="aeTel" class="adm-i" inputmode="tel" placeholder="Ej: 5492954..."></label>
+          <label class="adm-l">Pantallas W (módulo pago)
+            <select id="aePantallas" class="adm-i">
+              <option value="0">Sin pantallas</option>
+              <option value="2">Plan 2 pantallas</option>
+              <option value="5">Plan 5 pantallas</option>
+            </select>
+          </label>
           <label class="adm-l" style="grid-column:1 / -1;">Usuario / email (login del local)<input id="aeEmail" class="adm-i" type="email"></label>
           <label class="adm-l">Nueva clave <span style="opacity:.6">(vacío = no cambia)</span><input id="aePass" class="adm-i" placeholder="dejar vacío"></label>
           <label class="adm-l">Nuevo PIN del dueño (6 díg.) <span style="opacity:.6">(vacío = no cambia)</span><input id="aePin" class="adm-i" inputmode="numeric" maxlength="6" placeholder="dejar vacío"></label>
@@ -884,7 +891,7 @@ function aplicarColorMarca(color){
 }
 let roundAdds = {};              // productos agregados en esta ronda (para la comanda de cocina)
 let appConfig = { auto_comanda: true, consumo_pin: '' };  // opciones del sistema (tabla config)
-const APP_BUILD = "v40";  // 2026-12-13 (iconos y botones toman el color del local; texto se adapta (claro->oscuro) para legibilidad)
+const APP_BUILD = "v41";  // 2026-12-13 (modulo Pantallas W: solapa en menu + plan en superadmin + panel/player multi-cliente)
 
 /* ===================================================================
    Init
@@ -1241,6 +1248,7 @@ function editarCliente(id){
   document.getElementById('aeNombre').value = c.nombre||'';
   document.getElementById('aeColor').value = c.color||'#FF6B25';
   document.getElementById('aePlan').value = c.plan||'mensual';
+  document.getElementById('aePantallas').value = c.pantallas_activo ? String(c.pantallas_max_tv||2) : '0';
   document.getElementById('aeVence').value = c.vence_el||'';
   document.getElementById('aeDir').value = c.direccion||'';
   document.getElementById('aeTel').value = c.telefono||'';
@@ -1272,6 +1280,12 @@ async function guardarEdicion(){
       p_direccion:dir, p_email:email||null, p_password:pass||null, p_pin:pin||null, p_telefono:tel
     });
     if(error) throw error;
+    // Plan de Pantallas W (módulo pago) — se guarda aparte, directo en el comercio
+    const maxTv = parseInt(document.getElementById('aePantallas').value||'0',10);
+    const pAct = maxTv>0;
+    const pStorage = maxTv>=5 ? 3072 : (maxTv>=2 ? 1024 : 0);
+    const { error:ePa } = await sb.from('clientes').update({pantallas_activo:pAct, pantallas_max_tv:maxTv, pantallas_storage_mb:pStorage}).eq('id',id);
+    if(ePa) throw ePa;
     msg.style.color='#36c46a';
     let extra='';
     if(pass) extra+=' · Clave nueva: '+pass;
@@ -1464,10 +1478,13 @@ function renderSidebar(){
     {k:'mozos', t:'Mozos', i:'👤', show:sa},
     {k:'cmesas', t:'Config. mesas', i:'⚙', show:sa},
     {k:'opciones', t:'Opciones', i:'🛠', show:sa},
+    {k:'pantallasw', t:'Pantallas W', i:'📺', img:false, show: sa && !!(CLIENTE && CLIENTE.pantallas_activo)},
     {k:'ayuda', t:'Ayuda', i:'❓', show:true}
   ];
-  document.getElementById('sbNav').innerHTML = items.filter(x=>x.show).map(x=>
-    `<button class="sb-item" data-k="${x.k}" onclick="navTo('${x.k}')"><img class="sb-ico sb-ico-img" src="ic/ic-${x.k}.png?v=22" alt=""><span>${x.t}</span></button>`).join('');
+  document.getElementById('sbNav').innerHTML = items.filter(x=>x.show).map(x=>{
+    const icon = x.img===false ? `<span class="sb-ico">${x.i}</span>` : `<img class="sb-ico sb-ico-img" src="ic/ic-${x.k}.png?v=22" alt="">`;
+    return `<button class="sb-item" data-k="${x.k}" onclick="navTo('${x.k}')">${icon}<span>${x.t}</span></button>`;
+  }).join('');
   document.getElementById('sbFoot').innerHTML =
     `<div class="sb-user">${esc(currentUser.nombre)}<small>${sa?'Superadmin':'Mozo'}</small></div>
      <button class="sb-item mob-only" onclick="toggleTema()"><span class="sb-ico">🌗</span><span id="temaBtnLbl">Modo día</span></button>
@@ -1481,6 +1498,7 @@ function navTo(k){
   if(k==='opciones'){ abrirOpciones(); return; }
   if(k==='ayuda'){ goAyuda(); return; }
   if(k==='delivery'){ goDelivery(); return; }
+  if(k==='pantallasw'){ location.href='pantallas/'; return; }
   if(k==='stock'){ goStock(); return; }
   if(k==='mesas') goMesas();
   else if(k==='caja'){ openCaja(); }

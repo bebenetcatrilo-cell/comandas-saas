@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pantallas W · TV</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22 width=%2264%22 height=%2264%22%3E%3Cdefs%3E%3ClinearGradient id=%22pwO%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23ff8f52%22/%3E%3Cstop offset=%221%22 stop-color=%22%23E25A12%22/%3E%3C/linearGradient%3E%3CradialGradient id=%22pwD%22 cx=%22.85%22 cy=%220%22 r=%221.2%22%3E%3Cstop offset=%220%22 stop-color=%22%233a1a0a%22/%3E%3Cstop offset=%22.6%22 stop-color=%22%23101014%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22url(%23pwD)%22 stroke=%22none%22/%3E%3Crect x=%2213%22 y=%2220%22 width=%2220%22 height=%2260%22 rx=%225%22 fill=%22none%22 stroke=%22%23F5F5F5%22 stroke-opacity=%220.34%22 stroke-width=%223.5%22/%3E%3Crect x=%2240%22 y=%2214%22 width=%2220%22 height=%2272%22 rx=%225%22 fill=%22none%22 stroke=%22%23F5F5F5%22 stroke-opacity=%220.34%22 stroke-width=%223.5%22/%3E%3Crect x=%2267%22 y=%2220%22 width=%2220%22 height=%2260%22 rx=%225%22 fill=%22none%22 stroke=%22%23F5F5F5%22 stroke-opacity=%220.34%22 stroke-width=%223.5%22/%3E%3Cpolyline points=%2220,32 35,70 50,44 65,70 80,32%22 fill=%22none%22 stroke=%22url(%23pwO)%22 stroke-width=%2212.5%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E">
+<style>
+  html,body{margin:0;height:100%;background:#000;overflow:hidden;cursor:none;font-family:Inter,system-ui,Arial,sans-serif;color:#F5F5F5}
+  /* Los videos van en #lienzo, que NO se rota: cada video recibe un solo giro (pantalla + giro propio).
+     Si ese giro neto es 0, el video va sin ninguna transformación, que es lo más liviano para la TV.
+     #stage (rotado) queda solo para carteles: espera, emergencia, mensaje. */
+  #lienzo{position:fixed;top:0;left:0;width:100vw;height:100vh;background:#000;overflow:hidden}
+  #stage{position:fixed;top:50%;left:50%;overflow:hidden}
+  #stage.r0{width:100vw;height:100vh;transform:translate(-50%,-50%)}
+  #stage.r180{width:100vw;height:100vh;transform:translate(-50%,-50%) rotate(180deg)}
+  #stage.r90{width:100vh;height:100vw;transform:translate(-50%,-50%) rotate(90deg)}
+  #stage.r270{width:100vh;height:100vw;transform:translate(-50%,-50%) rotate(270deg)}
+  .medio{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;background:#000}
+  .medio.g90,.medio.g270{top:50%;left:50%;width:100vh;height:100vw}
+  .medio.g90{transform:translate(-50%,-50%) rotate(90deg)}
+  .medio.g270{transform:translate(-50%,-50%) rotate(270deg)}
+  .medio.g180{transform:rotate(180deg)}
+  #espera{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#101014;text-align:center;padding:24px;z-index:5}
+  #espera > *{margin:7px 0}
+  #espera.oculto{display:none}
+  #aviso{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);z-index:9;background:rgba(0,0,0,.78);border:2px solid #FF6B25;color:#fff;font-size:22px;font-weight:700;padding:14px 26px;border-radius:40px;white-space:nowrap;display:none}
+  #aviso.on{display:block}
+  #negro,#cartel{position:absolute;top:0;left:0;right:0;bottom:0;z-index:6;display:none;background:#000}
+  #negro.on{display:block}
+  #cartel{background:#101014;align-items:center;justify-content:center;text-align:center;padding:8%}
+  #cartel.on{display:flex}
+  #cartelTxt{font-size:7vmin;font-weight:800;line-height:1.15;color:#fff;word-break:break-word;max-width:100%}
+  #cartelTxt::before{content:"WIK";display:block;font-size:4vmin;letter-spacing:.3em;color:#FF6B25;margin-bottom:5vmin}
+  #mensaje{position:absolute;left:0;right:0;bottom:0;z-index:7;display:none;background:rgba(0,0,0,.86);border-top:.7vmin solid #FF6B25;color:#fff;font-size:4.6vmin;font-weight:800;line-height:1.2;text-align:center;padding:2.4vmin 4vmin;word-break:break-word}
+  #mensaje.on{display:block}
+  .logo{font-size:44px;font-weight:800;letter-spacing:-.5px;color:#F5F5F5}
+  .logo span{color:#FF6B25}
+  .sub{font-size:22px;font-weight:600}
+  .mut{font-size:15px;color:#9a9aa6}
+  #elegir{display:flex;flex-direction:column;margin-top:10px;width:80%;max-width:420px}
+  #elegir button{margin:6px 0;font:inherit;font-size:20px;font-weight:700;padding:16px;border-radius:16px;border:2px solid #2c2c36;background:#1b1b22;color:#F5F5F5;cursor:pointer}
+  #elegir button:focus{outline:none;border-color:#FF6B25;background:#FF6B25;box-shadow:0 4px 18px rgba(255,107,37,.45)}
+</style>
+</head>
+<body>
+<div id="lienzo"></div>
+<div id="stage" class="r0">
+  <div id="negro"></div>
+  <div id="cartel"><div id="cartelTxt"></div></div>
+  <div id="mensaje"></div>
+  <div id="aviso">Apretá OK en el control para pantalla completa</div>
+  <div id="espera">
+    <svg viewBox="0 0 100 100" width="150" height="150"><defs><linearGradient id="pwO" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8f52"/><stop offset="1" stop-color="#E25A12"/></linearGradient><radialGradient id="pwD" cx=".85" cy="0" r="1.2"><stop offset="0" stop-color="#3a1a0a"/><stop offset=".6" stop-color="#101014"/></radialGradient></defs><rect width="100" height="100" rx="22" fill="url(#pwD)" stroke="none"/><rect x="13" y="20" width="20" height="60" rx="5" fill="none" stroke="#F5F5F5" stroke-opacity="0.22" stroke-width="3.5"/><rect x="40" y="14" width="20" height="72" rx="5" fill="none" stroke="#F5F5F5" stroke-opacity="0.22" stroke-width="3.5"/><rect x="67" y="20" width="20" height="60" rx="5" fill="none" stroke="#F5F5F5" stroke-opacity="0.22" stroke-width="3.5"/><polyline points="20,32 35,70 50,44 65,70 80,32" fill="none" stroke="url(#pwO)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="logo">Pantallas <span>W</span></div>
+    <div class="sub" id="eNombre"></div>
+    <div class="mut" id="eMsg">Conectando…</div>
+    <div id="elegir"></div>
+    <div class="mut" id="eBuild"></div>
+  </div>
+</div>
+<script>
+/* ===== Pantallas Wik · Player de TV ===== */
+const APP_BUILD = "2026-12-13 · v2.0-saas";
+const SB  = "https://tfgklrcjutngqbhodouv.supabase.co";
+const KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRmZ2tscmNqdXRuZ3FiaG9kb3V2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5NjI0MzQsImV4cCI6MjExMjUzODQzNH0.QYhXl27Jazk1W6shnkoRJ09rtFoRVL33Z063ANHjD3U";
+const CACHE = "pantallas-w-v1";
+const CADA_SEG = 5;                         // cada cuánto pregunta si hay cambios
+const SIN_CACHE = !("caches" in window);    // sin https o navegador viejo: no puede guardar videos
+
+const $ = id => document.getElementById(id);
+const stage = $("stage");
+const lienzo = $("lienzo");
+$("eBuild").textContent = "Player " + APP_BUILD;
+
+function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+
+async function api(path, opt){
+  opt = opt || {};
+  const r = await fetch(SB + path, {
+    method: opt.method || "GET",
+    headers: { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" },
+    body: opt.body ? JSON.stringify(opt.body) : undefined
+  });
+  if(!r.ok) throw new Error("HTTP " + r.status);
+  const t = await r.text();
+  return t ? JSON.parse(t) : null;
+}
+
+let codigo = new URLSearchParams(location.search).get("tv") || lsGet("pw_tv");
+let tv = { nombre: "", orientacion: 0, ajuste: "cover" };
+let items = [], firma = "", idx = 0, actual = null, timer = null, turno = 0;
+
+/* ---------- Pantalla de espera / elegir TV ---------- */
+function espera(ver, msg){
+  $("espera").classList.toggle("oculto", !ver);
+  if(msg !== undefined) $("eMsg").textContent = msg;
+}
+function elegirPantalla(msg){
+  espera(true, msg || "Ingresá el código de esta pantalla");
+  document.body.style.cursor = "auto";
+  const caja = $("elegir");
+  caja.innerHTML = "<input id='codInput' autocomplete='off' autocapitalize='none' spellcheck='false' "
+    + "style='font:inherit;font-size:22px;font-weight:700;text-align:center;text-transform:lowercase;padding:16px;border-radius:16px;border:2px solid #2c2c36;background:#1b1b22;color:#F5F5F5;width:100%;box-sizing:border-box' "
+    + "placeholder='código de la pantalla'>"
+    + "<button id='codBtn'>Conectar</button>";
+  const inp = caja.querySelector("#codInput"), btn = caja.querySelector("#codBtn");
+  const ir = () => { const c = (inp.value || "").trim().toLowerCase(); if(!c) return; lsSet("pw_tv", c); location.replace(location.pathname + "?tv=" + encodeURIComponent(c)); };
+  btn.onclick = ir;
+  inp.addEventListener("keydown", e => { if(e.key === "Enter") ir(); });
+  setTimeout(() => { try{ inp.focus(); }catch(e){} }, 120);
+  $("eMsg").textContent = "Pedí el código en tu panel de Pantallas W. Cada pantalla tiene el suyo.";
+}
+
+/* ---------- Guardado local: cada video se baja UNA sola vez y queda en la TV ---------- */
+const listos = {};      // url -> ya está guardado en esta TV
+const directos = {};    // url -> no se pudo guardar (memoria llena): se pasa por internet
+const fallos = {};
+let cola = [], bajandoAhora = false;
+
+function puede(it){ return SIN_CACHE || listos[it.url] || directos[it.url]; }
+let aGuardar = [];   // archivos que la TV mantiene guardados (incluye los que hoy están fuera de horario)
+function urlsUnicas(){ const u = {}; items.forEach(it => u[it.url] = 1); aGuardar.forEach(x => u[x] = 1); return Object.keys(u); }
+
+async function revisarGuardados(){
+  if(SIN_CACHE) return;
+  try{
+    const c = await caches.open(CACHE);
+    for(const url of urlsUnicas()){ if(!listos[url] && await c.match(url)) listos[url] = 1; }
+  }catch(e){}
+}
+function encolar(){
+  if(SIN_CACHE) return;
+  urlsUnicas().forEach(url => { if(!listos[url] && !directos[url] && cola.indexOf(url) < 0) cola.push(url); });
+  procesar();
+}
+async function procesar(){          // baja de a uno, para no saturar la conexión
+  if(bajandoAhora) return;
+  bajandoAhora = true;
+  while(cola.length){
+    const url = cola.shift();
+    if(listos[url] || urlsUnicas().indexOf(url) < 0) continue;
+    let r = null;
+    try{ r = await fetch(url); if(!r.ok) r = null; }catch(e){ r = null; }
+    if(!r) continue;                // sin internet o error: se reintenta en la próxima consulta
+    try{
+      const c = await caches.open(CACHE);
+      await c.put(url, r);
+      listos[url] = 1;
+      if(!actual) mostrar(0);       // era lo primero que bajaba: arranca ya
+      else if(modoAct === "normal" && items.length > 1 && items.every(puede)){
+        // Era lo último que faltaba bajar (por ejemplo, un video recién agregado): lo muestra ya, sin esperar su turno
+        const k = items.findIndex(i => i.url === url);
+        if(k >= 0 && k !== idx) mostrar(k);
+      }
+    }catch(e){                      // no entra en la memoria de la TV
+      fallos[url] = (fallos[url] || 0) + 1;
+      if(fallos[url] >= 2) directos[url] = 1;
+    }
+  }
+  bajandoAhora = false;
+}
+async function fuente(it){
+  if(SIN_CACHE || directos[it.url]) return { src: it.url, blob: false };
+  try{
+    const c = await caches.open(CACHE);
+    const r = await c.match(it.url);
+    if(r){ const b = await r.blob(); return { src: URL.createObjectURL(b), blob: true }; }
+  }catch(e){}
+  delete listos[it.url]; encolar();   // se borró de la memoria: lo vuelve a bajar
+  return null;
+}
+async function limpiarCache(){        // borra de la TV lo que ya no está en su lista
+  try{
+    if(SIN_CACHE) return;
+    const usados = {}; urlsUnicas().forEach(u => usados[u] = 1);
+    const c = await caches.open(CACHE);
+    const claves = await c.keys();
+    claves.forEach(req => { if(!usados[req.url]){ c.delete(req); delete listos[req.url]; } });
+  }catch(e){}
+}
+
+/* ---------- Reproducción ---------- */
+function listo(el, evento){
+  return new Promise(res => {
+    let hecho = false;
+    const fin = v => { if(!hecho){ hecho = true; res(v); } };
+    el.addEventListener(evento, () => fin("ok"), { once: true });
+    el.addEventListener("error", () => fin("error"), { once: true });
+    setTimeout(() => fin("lento"), 12000);
+  });
+}
+function quitar(el){
+  if(!el) return;
+  try{
+    if(el.tagName === "VIDEO"){ el.onended = null; el.onerror = null; el.pause(); el.removeAttribute("src"); el.load(); }
+    if(el.dataset.blob) URL.revokeObjectURL(el.dataset.blob);
+  }catch(e){}
+  if(el.parentNode) el.parentNode.removeChild(el);
+}
+function siguiente(espMs){
+  clearTimeout(timer);
+  timer = setTimeout(() => mostrar(idx + 1), espMs || 0);
+}
+const pend = {};       // cuántas veces se mostró cada contenido desde el último aviso al panel
+function contar(id){ pend[id] = (pend[id] || 0) + 1; }
+let modoAct = "normal";  // normal | negro | cartel (lo maneja el botón de emergencia del panel)
+async function mostrar(i){
+  const mio = ++turno;
+  clearTimeout(timer);
+  if(modoAct !== "normal") return;
+  if(!items.length){
+    quitar(actual); actual = null;
+    $("eNombre").textContent = tv.nombre || "";
+    espera(true, "Sin contenido asignado todavía");
+    return;
+  }
+  // busca el próximo que ya esté guardado en la TV
+  const base = ((i % items.length) + items.length) % items.length;
+  let k = -1;
+  for(let n = 0; n < items.length; n++){ const j = (base + n) % items.length; if(puede(items[j])){ k = j; break; } }
+  if(k < 0){
+    if(!actual){ $("eNombre").textContent = tv.nombre; espera(true, "Descargando videos… ya arranca"); }
+    timer = setTimeout(() => mostrar(base), 3000);
+    return;
+  }
+  idx = k;
+  const it = items[idx];
+  const f = await fuente(it);
+  if(mio !== turno){ if(f && f.blob) URL.revokeObjectURL(f.src); return; }
+  if(!f){ timer = setTimeout(() => mostrar(idx + 1), 1000); return; }
+
+  let el, estado;
+  if(it.tipo === "imagen"){
+    el = new Image();
+    el.src = f.src;
+    estado = await listo(el, "load");
+  }else{
+    el = document.createElement("video");
+    el.muted = true; el.playsInline = true; el.preload = "auto";
+    el.setAttribute("muted", ""); el.setAttribute("playsinline", "");
+    if(items.length === 1) el.loop = true;
+    el.src = f.src;
+    estado = await listo(el, "canplay");
+  }
+  if(f.blob) el.dataset.blob = f.src;
+  if(mio !== turno){ quitar(el); return; }
+  if(estado === "error"){ quitar(el); siguiente(items.length === 1 ? 10000 : 3000); return; }
+
+  // Un solo giro por video: orientación de la pantalla + giro propio. Si da 0, va sin transformar.
+  const neto = ((((tv.orientacion || 0) + (it.giro || 0)) % 360) + 360) % 360;
+  el.className = "medio" + ((neto === 90 || neto === 180 || neto === 270) ? " g" + neto : "");
+  el.style.objectFit = tv.ajuste;
+  const viejo = actual; actual = el;
+  // El nuevo entra DEBAJO del que está en pantalla; el viejo se saca recién cuando el nuevo ya está andando.
+  if(viejo && viejo.parentNode === lienzo) lienzo.insertBefore(el, viejo); else lienzo.appendChild(el);
+  let sacado = false;
+  const sacarViejo = () => { if(!sacado){ sacado = true; quitar(viejo); } };
+  if(it.tipo === "imagen"){
+    siguiente((it.segundos || 10) * 1000);
+    sacarViejo();
+  }else{
+    el.addEventListener("playing", sacarViejo, { once: true });
+    setTimeout(sacarViejo, 700);
+    el.onended = () => siguiente(0);
+    el.onerror = () => siguiente(3000);
+    if(el.loop){ let antes = 0; el.ontimeupdate = () => { if(el.currentTime + 0.5 < antes) contar(it.id); antes = el.currentTime; }; }
+    const p = el.play(); if(p && p.catch) p.catch(() => {});
+  }
+  contar(it.id);
+  espera(false);
+}
+
+/* Vigilancia: si un video se queda clavado, pasa al siguiente */
+let ultT = -1, clavado = 0;
+setInterval(() => {
+  if(!actual || actual.tagName !== "VIDEO") { clavado = 0; return; }
+  if(actual.paused && !actual.ended){ const p = actual.play(); if(p && p.catch) p.catch(() => {}); }
+  if(actual.currentTime === ultT){ clavado++; } else { clavado = 0; }
+  ultT = actual.currentTime;
+  if(clavado >= 3){ clavado = 0; mostrar(idx + 1); }
+}, 8000);
+
+/* ---------- Sincronización con el panel ---------- */
+let orientAct = null, firmaCache = null;
+async function aplicar(data, desdeGuardado){
+  tv = data.tv;
+  const cambioOrient = orientAct !== null && orientAct !== (tv.orientacion || 0);
+  orientAct = tv.orientacion || 0;
+  stage.className = "r" + (tv.orientacion || 0);
+  if(actual) actual.style.objectFit = tv.ajuste;
+  $("eNombre").textContent = tv.nombre;
+  aGuardar = Array.isArray(data.cache) ? data.cache : [];
+  // Emergencia y mensaje al instante
+  const g = data.global || {};
+  // Plan pausado (el comercio no tiene el módulo activo): cartel de espera, no reproduce.
+  if(g.modo === "pausa"){
+    turno++; clearTimeout(timer); quitar(actual); actual = null;
+    $("negro").classList.remove("on"); $("cartel").classList.remove("on"); $("mensaje").classList.remove("on");
+    modoAct = "pausa"; espera(true, "Pantallas en pausa");
+    return;
+  }
+  const modo = (g.modo === "negro" || g.modo === "cartel") ? g.modo : "normal";
+  $("negro").classList.toggle("on", modo === "negro");
+  $("cartel").classList.toggle("on", modo === "cartel");
+  $("cartelTxt").textContent = g.cartel || "";
+  $("mensaje").textContent = g.mensaje || "";
+  $("mensaje").classList.toggle("on", !!g.mensaje && modo === "normal");
+  const cambioModo = modo !== modoAct;
+  modoAct = modo;
+  if(cambioModo && modo !== "normal"){ turno++; clearTimeout(timer); quitar(actual); actual = null; }
+
+  const nueva = JSON.stringify(data.items);
+  if(nueva !== firma){
+    firma = nueva; items = data.items || [];
+    await revisarGuardados();
+    if(firma !== nueva) return;
+    mostrar(0);
+  }else if((cambioModo && modo === "normal") || cambioOrient){
+    mostrar(idx);                       // vuelve de la emergencia, o cambió la orientación: redibuja
+  }
+  if(!desdeGuardado){
+    const fc = aGuardar.join("|");
+    if(fc !== firmaCache){ firmaCache = fc; limpiarCache(); }
+    encolar();
+  }
+}
+async function consultar(){
+  try{
+    const urls = urlsUnicas();
+    const cuerpo = { p_codigo: codigo, p_version: APP_BUILD };
+    if(!SIN_CACHE){ cuerpo.p_total = urls.length; cuerpo.p_guardados = urls.filter(u => listos[u]).length; }
+    const env = Object.keys(pend).map(k => ({ v: k, n: pend[k] }));
+    if(env.length) cuerpo.p_emisiones = env;
+    const data = await api("/rest/v1/rpc/pantallas_ping", { method: "POST", body: cuerpo });
+    env.forEach(x => { pend[x.v] -= x.n; if(!(pend[x.v] > 0)) delete pend[x.v]; });
+    if(!data){ clearInterval(reloj); turno++; quitar(actual); actual = null; elegirPantalla("Esta pantalla ya no existe. Elegí cuál es:"); return; }
+    lsSet("pw_ultimo_" + codigo, JSON.stringify(data));
+    await aplicar(data, false);
+  }catch(e){
+    if(!items.length && !firma) $("eMsg").textContent = "Sin conexión. Reintentando…";
+  }
+}
+
+let reloj = null;
+async function arrancar(){
+  lsSet("pw_tv", codigo);
+  try{ const g = JSON.parse(lsGet("pw_ultimo_" + codigo) || "null"); if(g && g.tv) await aplicar(g, true); }catch(e){}
+  consultar();
+  reloj = setInterval(consultar, CADA_SEG * 1000);
+  try{ if(navigator.wakeLock) navigator.wakeLock.request("screen").catch(() => {}); }catch(e){}
+}
+if(!codigo) elegirPantalla(); else arrancar();
+
+/* ---------- Pantalla completa ----------
+   El navegador solo la permite si alguien aprieta una tecla en la propia TV.
+   Con cualquier tecla del control (OK, flechas) o un toque, la página pasa a pantalla completa.
+   En una app de kiosco que ya ocupa toda la pantalla no hace nada. */
+function yaCompleta(){
+  if(document.fullscreenElement || document.webkitFullscreenElement) return true;
+  try{ return window.innerHeight >= screen.height - 4 && window.innerWidth >= screen.width - 4; }catch(e){ return false; }
+}
+function pedirCompleta(){
+  if(yaCompleta()) return;
+  const el = document.documentElement;
+  try{
+    const p = el.requestFullscreen ? el.requestFullscreen() : (el.webkitRequestFullscreen ? el.webkitRequestFullscreen() : null);
+    if(p && p.catch) p.catch(() => {});
+  }catch(e){}
+}
+let tAviso = null;
+function avisar(){
+  clearTimeout(tAviso);
+  const a = $("aviso");
+  if(yaCompleta()){ a.classList.remove("on"); return; }
+  a.classList.add("on");
+  tAviso = setTimeout(() => a.classList.remove("on"), 20000);   // no queda fijo toda la noche
+}
+["keydown","click","touchend"].forEach(ev => document.addEventListener(ev, () => { pedirCompleta(); setTimeout(avisar, 600); }));
+["fullscreenchange","webkitfullscreenchange","resize"].forEach(ev => window.addEventListener(ev, () => setTimeout(avisar, 300)));
+document.addEventListener("fullscreenchange", () => setTimeout(avisar, 300));
+setTimeout(avisar, 1500);
+
+/* ---------- Actualización automática ----------
+   Cada 5 minutos mira si en el servidor hay un player más nuevo. Si lo hay, se recarga sola:
+   así no hace falta ir TV por TV cada vez que se sube una versión. */
+async function buscarVersionNueva(){
+  try{
+    const r = await fetch(location.pathname + "?_=" + Date.now(), { cache: "no-store" });
+    if(!r.ok) return;
+    const m = /const APP_BUILD = "([^"]+)"/.exec(await r.text());
+    if(m && m[1] !== APP_BUILD) location.reload();
+  }catch(e){}
+}
+setInterval(buscarVersionNueva, 5 * 60 * 1000);
+
+/* Permite que la TV abra esta página aunque no haya internet (usa sw.js) */
+try{ if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {}); }catch(e){}
+</script>
+</body>
+</html>

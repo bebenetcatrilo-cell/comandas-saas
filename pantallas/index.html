@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pantallas W · Panel</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22 width=%2264%22 height=%2264%22%3E%3Cdefs%3E%3ClinearGradient id=%22pwO%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23ff8f52%22/%3E%3Cstop offset=%221%22 stop-color=%22%23E25A12%22/%3E%3C/linearGradient%3E%3CradialGradient id=%22pwD%22 cx=%22.85%22 cy=%220%22 r=%221.2%22%3E%3Cstop offset=%220%22 stop-color=%22%233a1a0a%22/%3E%3Cstop offset=%22.6%22 stop-color=%22%23101014%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22url(%23pwD)%22 stroke=%22none%22/%3E%3Crect x=%2213%22 y=%2220%22 width=%2220%22 height=%2260%22 rx=%225%22 fill=%22none%22 stroke=%22%23F5F5F5%22 stroke-opacity=%220.34%22 stroke-width=%223.5%22/%3E%3Crect x=%2240%22 y=%2214%22 width=%2220%22 height=%2272%22 rx=%225%22 fill=%22none%22 stroke=%22%23F5F5F5%22 stroke-opacity=%220.34%22 stroke-width=%223.5%22/%3E%3Crect x=%2267%22 y=%2220%22 width=%2220%22 height=%2260%22 rx=%225%22 fill=%22none%22 stroke=%22%23F5F5F5%22 stroke-opacity=%220.34%22 stroke-width=%223.5%22/%3E%3Cpolyline points=%2220,32 35,70 50,44 65,70 80,32%22 fill=%22none%22 stroke=%22url(%23pwO)%22 stroke-width=%2212.5%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="icono-180.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#101014">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pantallas W">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#101014;--surf:#1b1b22;--surf2:#23232B;--acc:#FF6B25;--acc2:#ff8a4d;--acc-deep:#E25A12;--ink:#F5F5F5;--mut:#9a9aa6;--line:#2c2c36;--ok:#35d07f;--danger:#F65C6E}
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;font-size:14px;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+  svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+  button{font:inherit;color:inherit;cursor:pointer}
+  .oculto{display:none!important}
+  .mut{color:var(--mut)}
+  .crece{flex:1;min-width:0}
+  .corta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fila{display:flex;align-items:center;gap:8px}
+
+  .tg{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;padding:4px 9px;border-radius:30px;white-space:nowrap}
+  .tg i{width:6px;height:6px;border-radius:50%;background:currentColor}
+  .tg.ok{background:rgba(53,208,127,.14);color:var(--ok)}
+  .tg.off{background:rgba(154,154,166,.14);color:var(--mut)}
+  .tg.baja{background:rgba(255,107,37,.16);color:var(--acc2)}
+  .tg.liso{background:var(--surf2);color:var(--mut)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;font-weight:600;font-size:13px;border-radius:11px;padding:9px 13px;background:var(--surf2);color:var(--ink);border:1px solid var(--line);white-space:nowrap}
+  .btn.gold{background:var(--acc);border-color:var(--acc);color:#fff;box-shadow:0 4px 18px rgba(255,107,37,.45)}
+  .btn.ico{padding:9px;width:36px}
+  .btn.rojo{color:var(--danger)}
+  .btn.rojo.seguro{background:var(--danger);border-color:var(--danger);color:#fff}
+  .btn.mini{padding:6px 8px;border-radius:9px;min-width:32px}
+  .btn svg{width:16px;height:16px}
+  .btn:disabled{opacity:.3;cursor:default}
+  input[type=text],input[type=number],input[type=password],input[type=date],input[type=time],select{width:100%;color-scheme:dark;background:var(--surf2);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:11px 12px;font:inherit;min-width:0}
+  input:focus,select:focus{outline:none;border-color:var(--acc)}
+  label.lb{display:block;font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--mut);margin:14px 0 6px}
+  .card{background:var(--surf);border:1px solid var(--line);border-radius:16px;padding:16px}
+  .logo{font-family:Sora,sans-serif;font-weight:800;font-size:19px}
+  .logo{display:flex;align-items:center;gap:9px}
+  .logo span{color:var(--acc)}
+  .logo svg.lg{width:30px;height:30px;stroke:none}
+
+  /* ----- Carátulas ----- */
+  .cov{position:relative;border-radius:10px;overflow:hidden;background:#08080a;aspect-ratio:9/16;display:block;width:100%}
+  .cov img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+  .cov .sinimg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#4a4a55;background:linear-gradient(160deg,#2a2a33,#131318)}
+  .cov .sinimg svg{width:34%;height:auto;max-width:44px}
+  .dur{position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.72);color:#fff;font-size:10px;font-weight:700;padding:2px 6px;border-radius:6px}
+  .tipo{position:absolute;left:6px;top:6px;background:rgba(0,0,0,.6);color:#fff;font-size:9px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;padding:3px 6px;border-radius:6px}
+  .play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+  .play span{width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.35)}
+  .play svg{width:14px;height:14px;fill:#fff;stroke:none;margin-left:2px}
+
+  /* ----- Estructura: celular primero ----- */
+  #app{min-height:100vh;display:flex;flex-direction:column}
+  .side{display:none}
+  .barra{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 10px}
+  .barra .logo{font-size:20px}
+  .main{flex:1;padding:4px 14px 110px}
+  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:8;display:grid;grid-template-columns:repeat(4,1fr);background:#0c0c10;border-top:1px solid var(--line);padding:8px 6px calc(12px + env(safe-area-inset-bottom))}
+  .tab{display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--mut);font-size:10.5px;font-weight:600;background:none;border:none;padding:4px}
+  .tab.on{color:var(--acc2)}
+  .tab svg{width:21px;height:21px}
+  .top h1{font-family:Sora,sans-serif;font-weight:800;font-size:26px;margin:0 0 4px}
+  .top h1,.top .sub{display:none}
+  .resumen{display:flex;gap:8px;margin-bottom:12px}
+  .kpi{flex:1;min-width:0;background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:8px 11px}
+  .kpi b{font-family:Sora,sans-serif;font-size:17px;display:block}
+  .kpi span{font-size:11px;color:var(--mut)}
+  @media (max-width:899px){.solo-pc{display:none!important}}
+
+  .gridTv{display:grid;gap:12px}
+  .tv{padding:12px}
+  .cab{display:grid;grid-template-columns:84px 1fr;gap:12px;align-items:start}
+  .marco{border:2px solid #34343f;border-radius:10px;overflow:hidden;position:relative;background:#08080a}
+  .marco .cov{border-radius:0}
+  .marco.offline .cov img{opacity:.28}
+  .marco .sinimg svg{display:none}
+  .marco.hz .cov{aspect-ratio:16/9}
+  .cov.hz{aspect-ratio:16/9}
+  .it .mini.ancha{width:54px}
+  .tira .mini.ancha{width:78px}
+  .vivo{position:absolute;left:5px;top:5px;z-index:2;background:rgba(0,0,0,.68);font-size:8.5px;font-weight:700;letter-spacing:.5px;padding:3px 6px;border-radius:20px;display:flex;align-items:center;gap:4px}
+  .vivo i{width:6px;height:6px;border-radius:50%;background:var(--ok)}
+  .apag{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;text-align:center;color:#8a8a96;font-size:9px;font-weight:700;letter-spacing:1px;padding:4px}
+  input.nombre{font-family:Sora,sans-serif;font-weight:700;font-size:16px;background:transparent;border-color:transparent;padding:4px 6px;margin:-4px 0 4px -6px}
+  input.nombre:focus{background:var(--surf2);border-color:var(--acc)}
+  input.sector{font-size:12.5px;font-weight:600;color:var(--acc2);background:transparent;border-color:transparent;padding:3px 6px;margin:-6px 0 6px -6px}
+  input.sector::placeholder{color:#5c5c68;font-weight:500}
+  input.sector:focus{background:var(--surf2);border-color:var(--acc)}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+  .linea{font-size:12px;color:var(--mut)}
+  .tira{display:flex;gap:7px;margin-top:10px;overflow-x:auto;padding-bottom:2px}
+  .tira .mini{width:44px;position:relative;flex:none}
+  .tira .mini .cov{border-radius:7px}
+  .tira .mini s{position:absolute;left:3px;top:3px;z-index:2;text-decoration:none;background:var(--acc);color:#fff;font-family:Sora,sans-serif;font-weight:800;font-size:9px;width:15px;height:15px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+  .tira .mas{width:44px;aspect-ratio:9/16;border:1.5px dashed var(--line);border-radius:7px;display:flex;align-items:center;justify-content:center;color:var(--mut);background:none;flex:none}
+  .acc{display:flex;gap:7px;margin-top:12px}
+  .dato{display:flex;justify-content:space-between;font-size:12px;padding:5px 0;border-top:1px solid var(--line);cursor:pointer}
+  .dato span{color:var(--mut)}
+  .sec{font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--mut);margin:16px 0 6px;display:flex;justify-content:space-between}
+  .it{display:flex;align-items:center;gap:9px;padding:7px 0;border-top:1px solid var(--line)}
+  .it .n{font-family:Sora,sans-serif;font-weight:800;color:var(--acc2);width:16px;text-align:center;flex:none}
+  .it .mini{width:30px;flex:none}
+  .it .mini .cov{border-radius:5px}
+  .it .t div{font-weight:600;font-size:13px}
+  .it .t small{color:var(--mut);font-size:11px}
+  .vacio{color:var(--mut);font-size:13px;padding:10px 0}
+  .agregar{display:block;width:100%;margin-top:10px;border:1.5px dashed var(--line);border-radius:12px;padding:10px;text-align:center;color:var(--mut);font-weight:600;font-size:13px;background:none}
+
+  .filtros{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+  .chip{padding:8px 14px;border-radius:30px;border:1px solid var(--line);background:var(--surf2);color:var(--mut);font-weight:600;font-size:13px}
+  .chip.on{background:var(--acc);border-color:var(--acc);color:#fff;box-shadow:0 4px 18px rgba(255,107,37,.45)}
+  .buscar{display:flex;align-items:center;gap:8px;background:var(--surf2);border:1px solid var(--line);border-radius:12px;padding:0 12px;color:var(--mut);width:100%}
+  .buscar input{border:none;background:none;padding:9px 0}
+  .gridCont{display:grid;grid-template-columns:repeat(2,1fr);gap:11px}
+  .cont{background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:8px 8px 10px;cursor:pointer;text-align:left;color:inherit}
+  .cont .nom{font-weight:600;font-size:13px;margin:9px 2px 2px}
+  .cont .meta{color:var(--mut);font-size:11px;margin:0 2px;display:flex;justify-content:space-between;gap:6px}
+  .usa{color:var(--acc2);font-weight:600}
+  .cont.elegido{border-color:var(--acc)}
+  .veces{position:absolute;right:6px;top:6px;background:var(--acc);color:#fff;font-family:Sora,sans-serif;font-weight:800;font-size:11px;min-width:22px;height:22px;border-radius:11px;display:flex;align-items:center;justify-content:center;padding:0 6px}
+  .fab{position:fixed;right:16px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:7;width:54px;height:54px;border-radius:50%;background:var(--acc);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 22px rgba(255,107,37,.55);color:#fff;cursor:pointer}
+  .fab svg{width:24px;height:24px;stroke-width:2.4}
+  .barraP{height:6px;background:var(--surf2);border-radius:6px;overflow:hidden;margin-top:8px}
+  .barraP i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+  #subidas .card{margin-bottom:10px;padding:12px}
+  .link{font-size:12px;color:var(--mut);word-break:break-all;background:var(--surf2);border-radius:10px;padding:9px 10px;flex:1}
+
+  #login,#pendiente{max-width:360px;margin:10vh auto 0}
+  #toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--surf2);border:1px solid var(--line);color:var(--ink);padding:11px 16px;border-radius:30px;font-weight:600;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s;max-width:90%;text-align:center;z-index:40}
+  #toast.on{opacity:1}
+  #toast.mal{border-color:var(--danger);color:var(--danger)}
+
+  /* ----- Hoja (ventana de edición) ----- */
+  #hoja{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.72);display:flex;align-items:flex-end;justify-content:center}
+  .hojaCaja{background:var(--surf);border:1px solid var(--line);border-radius:20px 20px 0 0;width:100%;max-width:560px;max-height:88vh;display:flex;flex-direction:column}
+  .hojaCab{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 16px 10px}
+  .hojaCab b{font-family:Sora,sans-serif;font-size:17px}
+  #hCuerpo{overflow-y:auto;padding:0 16px calc(18px + env(safe-area-inset-bottom))}
+  .detalle{display:grid;grid-template-columns:120px 1fr;gap:14px;align-items:start}
+
+  /* ----- Vista previa ----- */
+  #modal{position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px}
+  #mTitulo{font-family:Sora,sans-serif;font-weight:800;font-size:18px;text-align:center}
+  #mSub{color:var(--mut);font-size:13px;text-align:center;min-height:18px}
+  .tele{position:relative;background:#000;border:3px solid #3a3a46;border-radius:10px;overflow:hidden;flex:none}
+  .tele.v{height:min(62vh,560px);aspect-ratio:9/16}
+  .tele.h{width:min(88vw,640px);aspect-ratio:16/9}
+  .medio{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .45s;background:#000}
+  .medio.on{opacity:1}
+
+  .herr{display:flex;gap:8px;margin-bottom:12px}
+  .herr .btn{flex:1;padding:10px}
+  .alerta{display:flex;align-items:center;gap:10px;border-radius:14px;padding:11px 13px;margin-bottom:12px;font-weight:700;font-size:13px}
+  .alerta.roja{background:rgba(246,92,110,.16);border:1px solid var(--danger);color:#ffb3bc}
+  .alerta.nar{background:rgba(255,107,37,.14);border:1px solid var(--acc);color:var(--acc2)}
+  .alerta .btn{flex:none}
+  .prog{position:absolute;left:6px;bottom:6px;background:rgba(0,0,0,.74);color:var(--acc2);font-size:9px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;padding:3px 6px;border-radius:6px}
+  .prog.venc{background:var(--danger);color:#fff}
+  .dos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .rep{display:flex;align-items:center;gap:11px;padding:9px 0;border-top:1px solid var(--line)}
+  .rep:first-child{border-top:none}
+  .rep .mini{width:34px;flex:none}
+  .rep .mini .cov{border-radius:6px}
+  .rep b.num{font-family:Sora,sans-serif;font-weight:800;font-size:20px;color:var(--acc2)}
+  .rep small{color:var(--mut);font-size:11px}
+
+  /* ================= PC ================= */
+  @media (min-width:900px){
+    #app{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
+    .side{display:flex;flex-direction:column;background:#0c0c10;border-right:1px solid var(--line);padding:22px 14px;position:sticky;top:0;height:100vh}
+    .side .logo{padding:0 10px 22px}
+    .nav{display:flex;align-items:center;gap:11px;padding:11px 12px;border-radius:12px;color:var(--mut);font-weight:600;margin-bottom:4px;background:none;border:none;width:100%;text-align:left;font-size:14px}
+    .nav.on{background:rgba(255,107,37,.14);color:var(--acc2)}
+    .nav u{margin-left:auto;text-decoration:none;font-size:11px;background:var(--surf2);color:var(--mut);padding:2px 7px;border-radius:20px}
+    .cuenta{margin-top:auto;border-top:1px solid var(--line);padding:14px 10px 0;font-size:12px}
+    .barra,.tabs,.fab,.solo-cel{display:none!important}
+    .main{padding:26px 30px 40px}
+    .top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:22px}
+    .top h1,.top .sub{display:block}
+    .resumen{margin:0;gap:10px;align-items:center}
+    .kpi{flex:none;min-width:112px;padding:10px 14px}
+    .kpi b{font-size:20px}
+    .gridTv{grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:18px;align-items:start}
+    .tv{padding:16px}
+    .cab{grid-template-columns:118px 1fr;gap:14px}
+    .marco{border-width:3px;border-radius:12px}
+    .vivo{font-size:9px;left:6px;top:6px}
+    input.nombre{font-size:17px}
+    .filtros{margin-bottom:18px;align-items:center}
+    .buscar{width:240px;margin-left:auto}
+    .gridCont{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:16px}
+    #hoja{align-items:center}
+    .hojaCaja{border-radius:20px;max-height:84vh}
+    #toast{bottom:28px}
+    .ajustes{max-width:520px}
+    .herr{max-width:520px}
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs><linearGradient id="pwO" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8f52"/><stop offset="1" stop-color="#E25A12"/></linearGradient><radialGradient id="pwD" cx=".85" cy="0" r="1.2"><stop offset="0" stop-color="#3a1a0a"/><stop offset=".6" stop-color="#101014"/></radialGradient></defs>
+  <symbol id="i-logo" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="url(#pwD)" stroke="none"/><rect x="13" y="20" width="20" height="60" rx="5" fill="none" stroke="#F5F5F5" stroke-opacity="0.22" stroke-width="3.5"/><rect x="40" y="14" width="20" height="72" rx="5" fill="none" stroke="#F5F5F5" stroke-opacity="0.22" stroke-width="3.5"/><rect x="67" y="20" width="20" height="60" rx="5" fill="none" stroke="#F5F5F5" stroke-opacity="0.22" stroke-width="3.5"/><polyline points="20,32 35,70 50,44 65,70 80,32" fill="none" stroke="url(#pwO)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-tv" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
+  <symbol id="i-film" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></symbol>
+  <symbol id="i-set" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></symbol>
+  <symbol id="i-arr" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></symbol>
+  <symbol id="i-aba" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></symbol>
+  <symbol id="i-img" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></symbol>
+  <symbol id="i-rot" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 3.5V9h-5.5"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6M2 20h20"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></symbol>
+  <symbol id="i-msg" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+</svg>
+
+<div id="login" class="card oculto">
+  <div class="logo" style="margin-bottom:14px"><svg class="lg"><use href="#i-logo"/></svg>Pantallas <span>W</span></div>
+  <div style="font-weight:700;font-size:16px">Ingresá con tu cuenta</div>
+  <label class="lb">Email</label>
+  <input type="text" id="lEmail" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false">
+  <label class="lb">Contraseña</label>
+  <input type="password" id="lPass" autocomplete="current-password">
+  <button class="btn gold" style="width:100%;margin-top:16px;padding:12px" id="btnEntrar">Entrar</button>
+  <div class="mut" style="margin-top:12px;font-size:12px">Acceso exclusivo del administrador. No se pueden crear cuentas nuevas.</div>
+  <div class="mut" style="margin-top:6px;font-size:11px" id="buildLogin"></div>
+</div>
+
+<div id="pendiente" class="card oculto">
+  <div style="font-weight:700;font-size:17px">Esta cuenta no tiene acceso</div>
+  <div class="mut" style="margin-top:8px">Solo la cuenta del administrador puede ver y cambiar las pantallas.</div>
+  <div class="mut" style="margin-top:8px" id="pEmail"></div>
+  <button class="btn gold" style="width:100%;margin-top:16px" id="btnReintentar">Reintentar</button>
+  <button class="btn" style="width:100%;margin-top:8px" id="btnSalir2">Usar otra cuenta</button>
+</div>
+
+<div id="app" class="oculto">
+  <aside class="side">
+    <div class="logo"><svg class="lg"><use href="#i-logo"/></svg>Pantallas <span>W</span></div>
+    <button class="nav on" data-tab="tvs"><svg><use href="#i-tv"/></svg>Pantallas<u id="nTvs">0</u></button>
+    <button class="nav" data-tab="videos"><svg><use href="#i-film"/></svg>Contenido<u id="nCont">0</u></button>
+    <button class="nav" data-tab="reporte"><svg><use href="#i-chart"/></svg>Reporte</button>
+    <button class="nav" data-tab="ajustes"><svg><use href="#i-set"/></svg>Ajustes</button>
+    <div class="cuenta"><div style="font-weight:600" class="corta" id="sEmail"></div><div class="mut" style="margin-top:3px" id="sBuild"></div></div>
+  </aside>
+
+  <header class="barra"><div class="logo"><svg class="lg"><use href="#i-logo"/></svg>Pantallas <span>W</span></div><span class="tg liso" id="bBuild"></span></header>
+
+  <main class="main">
+    <section id="tab-tvs">
+      <div class="top">
+        <div><h1>Pantallas</h1><div class="mut sub">Ordenadas por número. Los cambios llegan a la TV en unos 5 segundos.</div></div>
+        <div class="resumen">
+          <div class="kpi"><b id="kTvs">0</b><span>Pantallas</span></div>
+          <div class="kpi"><b id="kOn" style="color:var(--ok)">0</b><span>En línea</span></div>
+          <div class="kpi"><b id="kCont">0</b><span>Contenidos</span></div>
+          <button class="btn gold solo-pc" data-ac="nuevaTv"><svg><use href="#i-plus"/></svg>Agregar pantalla</button>
+        </div>
+      </div>
+      <div id="alerta"></div>
+      <div class="herr">
+        <button class="btn" data-ac="abrirMensaje"><svg><use href="#i-msg"/></svg>Mensaje en pantalla</button>
+        <button class="btn rojo" data-ac="abrirEmergencia"><svg><use href="#i-alert"/></svg>Emergencia</button>
+      </div>
+      <div class="gridTv" id="listaTvs"></div>
+      <button class="agregar solo-cel" data-ac="nuevaTv" style="margin-top:14px">+ Agregar pantalla</button>
+    </section>
+
+    <section id="tab-videos" class="oculto">
+      <div class="top">
+        <div><h1>Contenido</h1><div class="mut sub" id="contSub"></div></div>
+        <label class="btn gold solo-pc" for="archivos" style="cursor:pointer"><svg><use href="#i-up"/></svg>Subir videos o imágenes</label>
+      </div>
+      <div class="filtros">
+        <button class="chip on" data-ac="filtro" data-f="todos" id="f-todos">Todos</button>
+        <button class="chip" data-ac="filtro" data-f="video" id="f-video">Videos</button>
+        <button class="chip" data-ac="filtro" data-f="imagen" id="f-imagen">Imágenes</button>
+        <button class="chip" data-ac="filtro" data-f="sinusar" id="f-sinusar">Sin usar</button>
+        <div class="buscar"><svg><use href="#i-search"/></svg><input type="text" id="buscar" placeholder="Buscar por nombre"></div>
+      </div>
+      <div id="subidas"></div>
+      <div class="gridCont" id="listaVideos"></div>
+      <label class="fab" for="archivos" title="Subir"><svg><use href="#i-up"/></svg></label>
+      <input type="file" id="archivos" accept="video/mp4,video/webm,video/quicktime,image/*" multiple class="oculto">
+    </section>
+
+    <section id="tab-reporte" class="oculto">
+      <div class="top">
+        <div><h1>Reporte</h1><div class="mut sub">Cuántas veces salió cada contenido. Cada noche cuenta de 06:00 a 06:00.</div></div>
+        <button class="btn solo-pc" data-ac="csv">Descargar para Excel</button>
+      </div>
+      <div class="filtros">
+        <button class="chip on" data-ac="rango" data-r="1">Esta noche</button>
+        <button class="chip" data-ac="rango" data-r="7">7 días</button>
+        <button class="chip" data-ac="rango" data-r="30">30 días</button>
+      </div>
+      <div class="card" id="listaReporte"></div>
+      <button class="agregar solo-cel" data-ac="csv">Descargar para Excel</button>
+    </section>
+
+    <section id="tab-ajustes" class="oculto">
+      <div class="top"><div><h1>Ajustes</h1><div class="mut sub">Tu cuenta y datos del sistema.</div></div></div>
+      <div class="ajustes">
+        <div class="card">
+          <div style="font-weight:700">Tu cuenta</div>
+          <div class="mut" id="aEmail" style="margin-top:4px"></div>
+          <label class="lb">Contraseña nueva (mínimo 8 caracteres)</label>
+          <div class="fila">
+            <input type="password" id="passNueva" autocomplete="new-password">
+            <button class="btn gold" data-ac="guardarPass" style="padding:11px 14px">Cambiar</button>
+          </div>
+          <button class="btn rojo" style="width:100%;margin-top:14px" data-ac="salir">Cerrar sesión</button>
+        </div>
+        <div class="card mut" style="margin-top:14px;font-size:13px;line-height:1.5">
+          Cada TV abre su link (está en el botón ⋯ de cada pantalla). Los cambios llegan a la TV en unos 5 segundos; un video nuevo, apenas termina de bajar.
+          Si la imagen sale cabeza abajo, cambiá la orientación a la otra opción "Vertical".
+          <div style="margin-top:8px" id="aBuild"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabs">
+    <button class="tab on" data-tab="tvs"><svg><use href="#i-tv"/></svg>Pantallas</button>
+    <button class="tab" data-tab="videos"><svg><use href="#i-film"/></svg>Contenido</button>
+    <button class="tab" data-tab="reporte"><svg><use href="#i-chart"/></svg>Reporte</button>
+    <button class="tab" data-tab="ajustes"><svg><use href="#i-set"/></svg>Ajustes</button>
+  </nav>
+</div>
+
+<div id="hoja" class="oculto">
+  <div class="hojaCaja">
+    <div class="hojaCab"><b id="hTitulo" class="corta"></b><button class="btn ico" data-ac="cerrarHoja"><svg><use href="#i-x"/></svg></button></div>
+    <div id="hCuerpo"></div>
+  </div>
+</div>
+
+<div id="modal" class="oculto">
+  <div id="mTitulo"></div>
+  <div class="tele v" id="mTele"></div>
+  <div id="mSub"></div>
+  <button class="btn gold" id="mCerrar" style="padding:11px 22px">Cerrar</button>
+</div>
+<div id="toast"></div>
+
+<script>
+/* ===== Pantallas Wik · Panel ===== */
+const APP_BUILD = "2026-12-13 · v3.0-saas";
+const SB  = "https://tfgklrcjutngqbhodouv.supabase.co";
+const KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRmZ2tscmNqdXRuZ3FiaG9kb3V2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5NjI0MzQsImV4cCI6MjExMjUzODQzNH0.QYhXl27Jazk1W6shnkoRJ09rtFoRVL33Z063ANHjD3U";
+const BUCKET = "pantallas";
+const SB_REF = "tfgklrcjutngqbhodouv";
+const SS_KEY = "sb-" + SB_REF + "-auth-token";   // sesion compartida con el sistema de Comandas (mismo dominio)
+let CLI = null, MAX_TV = 0;                       // comercio y limite del plan
+const ORIENT = [[90,"Vertical (girada a la derecha)"],[270,"Vertical (girada a la izquierda)"],[0,"Horizontal"],[180,"Horizontal invertida"]];
+const AJUSTE = [["cover","Llenar la pantalla (recorta bordes)"],["contain","Mostrar completo (con bandas)"]];
+
+const $ = id => document.getElementById(id);
+const ico = n => "<svg><use href='#i-" + n + "'/></svg>";
+["buildLogin","aBuild"].forEach(i => $(i).textContent = "Pantallas W · " + APP_BUILD);
+$("sBuild").textContent = APP_BUILD.split("· ")[1] + " · " + APP_BUILD.split(" ·")[0];
+$("bBuild").textContent = APP_BUILD.split("· ")[1];
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+
+let tToast = null;
+function toast(msg, mal){
+  const t = $("toast"); t.textContent = msg; t.className = "on" + (mal ? " mal" : "");
+  clearTimeout(tToast); tToast = setTimeout(() => t.className = "", mal ? 4500 : 2200);
+}
+
+/* ---------- Sesión: la toma del sistema de Comandas (mismo dominio), sin segundo login ---------- */
+function irAComandas(){ try{ location.replace("../"); }catch(e){ location.href = "../"; } }
+function _leerSS(){
+  try{ let o = JSON.parse(lsGet(SS_KEY) || "null"); if(o && o.currentSession) o = o.currentSession; return (o && o.access_token) ? o : null; }
+  catch(e){ return null; }
+}
+function _sesDe(o){
+  if(!o || !o.access_token) return null;
+  const exp = o.expires_at ? o.expires_at * 1000 : (Date.now() + (o.expires_in || 3600) * 1000);
+  return { at: o.access_token, rt: o.refresh_token, exp: exp, email: (o.user && o.user.email) || "", user: o.user || null };
+}
+let ses = _sesDe(_leerSS());
+function guardarSes(d){
+  // Se guarda en el MISMO formato que Comandas, así las dos pantallas comparten una sola sesión.
+  if(!d) return;
+  const exp_at = d.expires_at || (Math.floor(Date.now()/1000) + (d.expires_in || 3600));
+  const obj = { access_token: d.access_token, token_type: "bearer", expires_in: d.expires_in || 3600,
+                expires_at: exp_at, refresh_token: d.refresh_token, user: d.user || (ses && ses.user) || null };
+  lsSet(SS_KEY, JSON.stringify(obj));
+  ses = _sesDe(obj);
+}
+const ERRORES = {
+  invalid_credentials: "Email o contraseña incorrectos",
+  email_not_confirmed: "Esta cuenta no está habilitada",
+  weak_password: "La contraseña es muy débil: usá al menos 8 caracteres",
+  over_request_rate_limit: "Demasiados intentos. Probá de nuevo en un rato.",
+  same_password: "Esa ya es tu contraseña actual"
+};
+async function auth(metodo, path, body, bearer){
+  const h = { apikey: KEY, "Content-Type": "application/json" };
+  if(bearer) h.Authorization = "Bearer " + bearer;
+  const r = await fetch(SB + "/auth/v1/" + path, { method: metodo, headers: h, body: body ? JSON.stringify(body) : undefined });
+  const t = await r.text(); let j = null;
+  try{ j = t ? JSON.parse(t) : null; }catch(e){}
+  if(!r.ok){
+    const cod = j && (j.error_code || j.error || j.code);
+    const e = new Error(ERRORES[cod] || (j && (j.msg || j.error_description || j.message)) || ("Error " + r.status));
+    e.code = cod; e.status = r.status; throw e;
+  }
+  return j;
+}
+let refrescando = null;
+async function token(){
+  if(!ses) throw new Error("Sesión cerrada");
+  if(Date.now() < ses.exp - 60000) return ses.at;
+  if(!refrescando){
+    refrescando = auth("POST", "token?grant_type=refresh_token", { refresh_token: ses.rt })
+      .then(d => guardarSes(d))
+      .catch(e => { if(e.status === 400 || e.status === 401 || e.status === 403){ irAComandas(); } throw e; })
+      .then(() => { refrescando = null; }, e => { refrescando = null; throw e; });
+  }
+  await refrescando;
+  if(!ses) throw new Error("Sesión cerrada");
+  return ses.at;
+}
+async function api(path, opt, reintento){
+  opt = opt || {};
+  const tk = await token();
+  const h = { apikey: KEY, Authorization: "Bearer " + tk, "Content-Type": "application/json" };
+  if(opt.prefer) h.Prefer = opt.prefer;
+  const r = await fetch(SB + path, { method: opt.method || "GET", headers: h, body: opt.body ? JSON.stringify(opt.body) : undefined });
+  if(r.status === 401 && !reintento && ses){ ses.exp = 0; return api(path, opt, true); }
+  const t = await r.text();
+  if(!r.ok) throw new Error("Error " + r.status + (t ? ": " + t.slice(0,140) : ""));
+  return t ? JSON.parse(t) : null;
+}
+async function intentar(fn, okMsg){
+  try{ await fn(); if(okMsg) toast(okMsg); }
+  catch(e){ console.error(e); toast("No se pudo guardar. " + e.message, true); }
+}
+
+/* ---------- Ingreso ---------- */
+function ver(cual){ ["login","pendiente","app"].forEach(x => $(x).classList.toggle("oculto", x !== cual)); }
+async function iniciar(){ if(!ses){ irAComandas(); return; } await continuar(); }
+async function continuar(){
+  let admin = false;
+  try{ admin = await api("/rest/v1/rpc/pantallas_es_admin", { method: "POST", body: {} }); }
+  catch(e){ irAComandas(); return; }
+  if(admin === true) entrar();
+  else{ $("pEmail").textContent = "Cuenta: " + (ses ? ses.email : ""); ver("pendiente"); }
+}
+let ocupado = false;
+async function hacerLogin(){
+  const email = $("lEmail").value.trim().toLowerCase(), pass = $("lPass").value;
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ toast("Escribí un email válido", true); return; }
+  if(!pass){ toast("Escribí la contraseña", true); return; }
+  if(ocupado) return; ocupado = true;
+  try{
+    guardarSes(await auth("POST", "token?grant_type=password", { email: email, password: pass }));
+    $("lPass").value = "";
+    await continuar();
+  }catch(e){ toast(e.message, true); }
+  ocupado = false;
+}
+function salir(){ irAComandas(); }   // vuelve a Comandas, no cierra la sesión del sistema
+$("btnEntrar").onclick = hacerLogin;
+$("lPass").addEventListener("keydown", e => { if(e.key === "Enter") hacerLogin(); });
+$("btnReintentar").onclick = () => { if(ses) continuar(); else ver("login"); };
+$("btnSalir2").onclick = salir;
+
+let yaEntro = false;
+async function entrar(){
+  ver("app");
+  $("aEmail").textContent = $("sEmail").textContent = ses ? ses.email : "";
+  try{
+    const mc = await api("/rest/v1/rpc/pantallas_mi_cliente", { method: "POST", body: {} });
+    if(mc){ CLI = mc.cliente_id; MAX_TV = mc.max_tv || 0; }
+  }catch(e){}
+  if(!CLI){ toast("No pudimos identificar tu comercio.", true); setTimeout(irAComandas, 1500); return; }
+  await cargar();
+  if(!yaEntro){ yaEntro = true; setInterval(refrescarEstado, 5000); }
+  completarCaratulas();
+}
+function nuevoCodigo(){ const c = "abcdefghijkmnpqrstuvwxyz23456789"; let s = ""; for(let i = 0; i < 10; i++) s += c[Math.floor(Math.random() * c.length)]; return s; }
+
+/* ---------- Datos ---------- */
+let tvs = [], videos = [], items = [];
+let cfg = {};            // estado global: modo (normal|negro|cartel), cartel_texto, mensaje, mensaje_hasta
+let emis = [], rango = 1; // reporte de emisiones
+let filtro = "todos", busca = "";
+const nomTv = tv => (tv.nombre || "") + (tv.sector ? " · " + tv.sector : "");
+const numDe = tv => { const m = /(\d+)/.exec(tv.nombre || "") || /(\d+)/.exec(tv.codigo || ""); return m ? parseInt(m[1], 10) : 1e9; };
+function ordenar(){ tvs.sort((a, b) => numDe(a) - numDe(b) || String(a.nombre).localeCompare(String(b.nombre))); }
+const itemsDe = tv => items.filter(i => i.pantalla_id === tv.id).sort((a, b) => a.orden - b.orden);
+const videoDe = it => videos.find(v => v.id === it.video_id);
+const usosDe = v => new Set(items.filter(i => i.video_id === v.id).map(i => i.pantalla_id)).size;
+const esVertical = tv => tv.orientacion === 90 || tv.orientacion === 270;
+
+async function cargar(){
+  try{
+    const r = await Promise.all([
+      api("/rest/v1/pantallas_tv?select=*"),
+      api("/rest/v1/pantallas_videos?select=*&order=creado.desc"),
+      api("/rest/v1/pantallas_items?select=*&order=orden,creado"),
+      api("/rest/v1/pantallas_config?select=clave,valor")
+    ]);
+    tvs = r[0]; videos = r[1]; items = r[2];
+    cfg = {}; (r[3] || []).forEach(x => { cfg[x.clave] = x.valor; });
+    pintarTodo();
+  }catch(e){ toast("No se pudieron cargar los datos. " + e.message, true); }
+}
+function enLinea(tv){ return !!tv.ultimo_ping && (Date.now() - new Date(tv.ultimo_ping).getTime()) < 50000; }
+function estado(tv){
+  if(!tv.ultimo_ping) return ["off","Nunca conectada"];
+  const seg = (Date.now() - new Date(tv.ultimo_ping).getTime()) / 1000;
+  if(seg < 50) return ["ok","En línea"];
+  if(seg < 3600) return ["off","Sin señal hace " + Math.max(1, Math.round(seg/60)) + " min"];
+  if(seg < 86400) return ["off","Sin señal hace " + Math.round(seg/3600) + " h"];
+  return ["off","Sin señal hace " + Math.round(seg/86400) + " días"];
+}
+/* Cuántos videos tiene la TV guardados en su memoria (lo informa la propia TV) */
+function guardado(tv){
+  if(!tv.ultimo_ping) return null;
+  const n = new Set(itemsDe(tv).map(i => i.video_id)).size;
+  if(!n) return null;
+  if(tv.total == null) return ["off","Sin guardado local"];
+  if(tv.guardados >= tv.total) return [enLinea(tv) ? "ok" : "off", "Guardados " + tv.guardados + "/" + tv.total];
+  return ["baja","Bajando " + (tv.guardados || 0) + "/" + tv.total];
+}
+async function refrescarEstado(){
+  try{
+    const r = await api("/rest/v1/pantallas_tv?select=id,ultimo_ping,version_player,guardados,total");
+    r.forEach(x => { const tv = tvs.find(t => t.id === x.id); if(tv) Object.assign(tv, x); });
+    const a = document.activeElement;
+    if(!(a && $("listaTvs").contains(a) && (a.tagName === "INPUT" || a.tagName === "SELECT"))) pintarTvs();
+  }catch(e){}
+}
+function linkTv(tv){ const base = location.href.replace(/[?#].*$/, "").replace(/[^\/]*$/, ""); return base.replace(/pantallas\/?$/, "tv/") + "?tv=" + encodeURIComponent(tv.codigo); }
+function peso(b){ if(!b) return ""; return b > 1048576 ? (b/1048576).toFixed(1).replace(".", ",") + " MB" : Math.round(b/1024) + " KB"; }
+function mmss(s){ s = Math.round(s); return Math.floor(s/60) + ":" + String(s % 60).padStart(2, "0"); }
+function durDe(v){ return v.tipo === "imagen" ? v.segundos + " s" : (v.duracion ? mmss(v.duracion) : ""); }
+function loopDe(tv){
+  let t = 0, falta = false;
+  itemsDe(tv).forEach(i => { const v = videoDe(i); if(!v) return; if(v.tipo === "imagen") t += v.segundos; else if(v.duracion) t += Number(v.duracion); else falta = true; });
+  return (t || !falta) ? (falta ? "más de " : "") + mmss(t) : "—";
+}
+
+/* ---------- Programación: vigencia por fecha y franja horaria ----------
+   La "noche" va de 06:00 a 06:00: un contenido con vigencia hasta el sábado sigue saliendo hasta el domingo a las 6. */
+const p2 = n => String(n).padStart(2, "0");
+const fechaTxt = d => d.getFullYear() + "-" + p2(d.getMonth() + 1) + "-" + p2(d.getDate());
+const hoyOp = () => fechaTxt(new Date(Date.now() - 6 * 3600000));
+const fechaCorta = f => { const m = /^(\d+)-(\d+)-(\d+)/.exec(f || ""); return m ? parseInt(m[3], 10) + "/" + parseInt(m[2], 10) : ""; };
+function progDe(v){
+  if(!v) return null;
+  const conHora = !!(v.hora_ini && v.hora_fin);
+  if(!v.desde && !v.hasta && !conHora) return null;
+  const dia = hoyOp();
+  if(v.hasta && v.hasta < dia) return ["venc", "Vencido"];
+  if(v.desde && v.desde > dia) return ["prog", "Empieza " + fechaCorta(v.desde)];
+  if(conHora){
+    const n = new Date(), h = p2(n.getHours()) + ":" + p2(n.getMinutes()), a = v.hora_ini.slice(0, 5), b = v.hora_fin.slice(0, 5);
+    const dentro = a <= b ? (h >= a && h < b) : (h >= a || h < b);
+    if(!dentro) return ["prog", "Sale " + a + " a " + b];
+  }
+  return ["prog", v.hasta ? "Hasta " + fechaCorta(v.hasta) : "Con horario"];
+}
+const progBadge = v => { const p = progDe(v); return p ? "<span class='prog" + (p[0] === "venc" ? " venc" : "") + "'>" + p[1] + "</span>" : ""; };
+function progLinea(v){
+  const p = progDe(v);
+  if(!p) return "Sin programación: sale siempre.";
+  const partes = [];
+  if(v.desde) partes.push("desde el " + fechaCorta(v.desde));
+  if(v.hasta) partes.push("hasta el " + fechaCorta(v.hasta));
+  if(v.hora_ini && v.hora_fin) partes.push("de " + v.hora_ini.slice(0, 5) + " a " + v.hora_fin.slice(0, 5));
+  return (p[0] === "venc" ? "VENCIDO. Ya no sale en ninguna pantalla. " : "") + "Sale " + partes.join(", ") + ".";
+}
+
+/* ---------- Carátulas ---------- */
+/* Con una pantalla (tv) la carátula se dibuja TAL CUAL sale en esa TV: misma forma (vertical u horizontal),
+   mismo giro del video y mismo ajuste (llenar o completo). Sin pantalla, muestra el archivo como es. */
+function cov(v, extra, giro, tv){
+  const hz = tv ? !esVertical(tv) : false;
+  let st = "object-fit:" + (tv && tv.ajuste === "contain" ? "contain" : "cover") + ";";
+  if(giro === 90 || giro === 270) st += "left:50%;top:50%;right:auto;bottom:auto;width:" + (hz ? "56.25%" : "177.78%") + ";height:" + (hz ? "177.78%" : "56.25%") + ";transform:translate(-50%,-50%) rotate(" + giro + "deg);";
+  else if(giro === 180) st += "transform:rotate(180deg);";
+  const tr = " style='" + st + "'";
+  const dentro = (v && v.thumb_url) ? "<img src='" + esc(v.thumb_url) + "' loading='lazy' alt=''" + tr + ">"
+    : "<span class='sinimg'>" + ico(v && v.tipo === "imagen" ? "img" : "film") + "</span>";
+  return "<span class='cov" + (hz ? " hz" : "") + "'>" + dentro + (extra || "") + "</span>";
+}
+function dibujar(el, w, h){
+  return new Promise(res => {
+    try{
+      const k = Math.min(1, 360 / Math.max(1, w));
+      const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
+      c.getContext("2d").drawImage(el, 0, 0, c.width, c.height);
+      c.toBlob(b => res(b), "image/jpeg", 0.8);
+    }catch(e){ res(null); }
+  });
+}
+/* Saca un cuadro del video (o achica la imagen) para usarlo de carátula */
+function capturar(src, esVideo){
+  return new Promise(ok => {
+    let hecho = false;
+    const fin = r => { if(!hecho){ hecho = true; ok(r); } };
+    setTimeout(() => fin(null), 25000);
+    if(!esVideo){
+      const im = new Image(); im.crossOrigin = "anonymous";
+      im.onload = async () => fin({ blob: await dibujar(im, im.naturalWidth, im.naturalHeight), dur: null });
+      im.onerror = () => fin(null);
+      im.src = src; return;
+    }
+    const v = document.createElement("video");
+    v.muted = true; v.playsInline = true; v.preload = "auto"; v.crossOrigin = "anonymous";
+    v.onloadedmetadata = () => { const d = isFinite(v.duration) ? v.duration : 2; try{ v.currentTime = Math.min(1, d / 2); }catch(e){ fin(null); } };
+    v.onseeked = async () => { const b = await dibujar(v, v.videoWidth, v.videoHeight); const d = isFinite(v.duration) ? v.duration : null; v.removeAttribute("src"); v.load(); fin({ blob: b, dur: d }); };
+    v.onerror = () => fin(null);
+    v.src = src;
+  });
+}
+async function subirCaratula(path, blob){
+  const base = path.split("/").pop().replace(/\.[^.\/]+$/, "");
+  const tp = CLI + "/thumbs/" + base + ".jpg";
+  const r = await fetch(SB + "/storage/v1/object/" + BUCKET + "/" + tp, {
+    method: "POST", headers: { apikey: KEY, Authorization: "Bearer " + (await token()), "Content-Type": "image/jpeg", "x-upsert": "true", "cache-control": "max-age=31536000" }, body: blob });
+  if(!r.ok) throw new Error("carátula " + r.status);
+  return SB + "/storage/v1/object/public/" + BUCKET + "/" + tp;
+}
+/* Los contenidos subidos antes de la v2.0 no tienen carátula: se generan solas, de a una */
+let completando = false;
+async function completarCaratulas(){
+  if(completando) return; completando = true;
+  for(const v of videos.slice()){
+    if(v.thumb_url || v._sin) continue;
+    try{
+      const c = await capturar(v.url, v.tipo !== "imagen");
+      if(!c || !c.blob){ v._sin = true; continue; }
+      const cambio = { thumb_url: await subirCaratula(v.path, c.blob) };
+      if(c.dur && !v.duracion) cambio.duracion = Math.round(c.dur * 10) / 10;
+      await api("/rest/v1/pantallas_videos?id=eq." + v.id, { method: "PATCH", body: cambio });
+      Object.assign(v, cambio); pintarTodo();
+    }catch(e){ v._sin = true; }
+  }
+  completando = false;
+}
+
+/* ---------- Pantallas ---------- */
+function filaItem(it, n, total){
+  const v = videoDe(it) || { nombre: "(borrado)", tipo: "video" };
+  const ptv = tvs.find(t => t.id === it.pantalla_id);
+  return "<div class='it' data-item='" + it.id + "'><span class='n'>" + (n+1) + "</span><span class='mini" + (ptv && !esVertical(ptv) ? " ancha" : "") + "'>" + cov(v, "", it.giro, ptv) + "</span>" +
+    "<div class='t crece'><div class='corta'>" + esc(v.nombre) + "</div><small>" + (v.tipo === "imagen" ? "Imagen" : "Video") + (durDe(v) ? " · " + durDe(v) : "") + (progDe(v) ? " · " + esc(progDe(v)[1]) : "") + "</small></div>" +
+    "<button class='btn mini' data-ac='girar' title='Girar este contenido solo en esta pantalla'>" + ico("rot") + (it.giro ? "<span style='font-size:11px;font-weight:700'>" + it.giro + "°</span>" : "") + "</button>" +
+    "<button class='btn mini' data-ac='subir'" + (n === 0 ? " disabled" : "") + " title='Subir'>" + ico("arr") + "</button>" +
+    "<button class='btn mini' data-ac='bajar'" + (n === total-1 ? " disabled" : "") + " title='Bajar'>" + ico("aba") + "</button>" +
+    "<button class='btn mini rojo' data-ac='sacar' title='Quitar'>" + ico("x") + "</button></div>";
+}
+function tarjetaTv(tv){
+  const e = estado(tv), g = guardado(tv), lista = itemsDe(tv), on = enLinea(tv);
+  const primero = lista.length ? videoDe(lista[0]) : null;
+  const marco = "<div class='marco" + (on ? "" : " offline") + (esVertical(tv) ? "" : " hz") + "'>" + cov(primero, "", lista.length ? lista[0].giro : 0, tv) +
+    (!lista.length ? "<span class='apag'>SIN CONTENIDO</span>" : (on ? "<span class='vivo'><i></i>1º EN LISTA</span>" : "<span class='apag'>SIN SEÑAL</span>")) + "</div>";
+  const orientTxt = esVertical(tv) ? "Vertical" : "Horizontal";
+  return "<div class='card tv' data-tv='" + tv.id + "'><div class='cab'>" + marco + "<div class='crece'>" +
+    "<input class='nombre' type='text' data-ac='nombre' value='" + esc(tv.nombre) + "' maxlength='40'>" +
+    "<input class='sector' type='text' data-ac='sector' value='" + esc(tv.sector || "") + "' maxlength='40' placeholder='Sector (ej: barra, entrada, VIP)'>" +
+    "<div class='tags'><span class='tg " + e[0] + "'><i></i>" + e[1] + "</span>" + (g ? "<span class='tg " + g[0] + "'>" + g[1] + "</span>" : "") + "</div>" +
+    "<div class='linea solo-cel'>" + orientTxt + " · loop de " + loopDe(tv) + "</div>" +
+    "<div class='solo-pc'><div class='dato' data-ac='opciones'><span>Orientación</span><b>" + orientTxt + "</b></div>" +
+      "<div class='dato' data-ac='opciones'><span>Ajuste</span><b>" + (tv.ajuste === "contain" ? "Completo" : "Llenar") + "</b></div>" +
+      "<div class='dato'><span>Duración del loop</span><b>" + loopDe(tv) + "</b></div></div>" +
+    "<div class='tira solo-cel'>" + lista.map((it, k) => "<span class='mini" + (esVertical(tv) ? "" : " ancha") + "'><s>" + (k+1) + "</s>" + cov(videoDe(it), "", it.giro, tv) + "</span>").join("") +
+      "<button class='mas' data-ac='agregar' title='Agregar'>" + ico("plus") + "</button></div>" +
+    "<div class='acc solo-pc'><button class='btn crece' data-ac='previa'>" + ico("eye") + "Vista previa</button><button class='btn ico' data-ac='opciones' title='Opciones'>" + ico("dots") + "</button></div>" +
+    "</div></div>" +
+    "<div class='acc solo-cel'><button class='btn crece' data-ac='previa'>" + ico("eye") + "Vista previa</button><button class='btn crece' data-ac='editarLista'>Editar lista</button><button class='btn ico' data-ac='opciones'>" + ico("dots") + "</button></div>" +
+    "<div class='solo-pc'><div class='sec'><span>Lista de reproducción</span><span>" + lista.length + " en loop</span></div>" +
+      (lista.map((it, n) => filaItem(it, n, lista.length)).join("") || "<div class='vacio'>Nada asignado. La TV muestra el cartel de espera.</div>") +
+      "<button class='agregar' data-ac='agregar'>+ Agregar contenido</button></div></div>";
+}
+function pintarTvs(){
+  ordenar();
+  $("listaTvs").innerHTML = tvs.map(tarjetaTv).join("") || "<div class='card vacio'>No hay pantallas. Agregá la primera.</div>";
+  $("kTvs").textContent = $("nTvs").textContent = tvs.length;
+  $("kOn").textContent = tvs.filter(enLinea).length;
+  $("kCont").textContent = $("nCont").textContent = videos.length;
+}
+
+/* ---------- Contenido ---------- */
+function tarjetaCont(v, extra, cls){
+  const u = usosDe(v);
+  return "<button class='cont" + (cls || "") + "' data-v='" + v.id + "' data-ac='" + (extra ? "elegirV" : "detalle") + "'>" +
+    cov(v, "<span class='tipo'>" + (v.tipo === "imagen" ? "Imagen" : "Video") + "</span>" + (durDe(v) ? "<span class='dur'>" + durDe(v) + "</span>" : "") +
+      (v.tipo !== "imagen" && !extra ? "<span class='play'><span>" + ico("play") + "</span></span>" : "") + progBadge(v) + (extra || "")) +
+    "<div class='nom corta'>" + esc(v.nombre) + "</div><div class='meta'><span>" + peso(v.bytes) + "</span>" +
+    (u ? "<span class='usa'>en " + u + (u === 1 ? " pantalla" : " pantallas") + "</span>" : "<span>sin usar</span>") + "</div></button>";
+}
+function pintarVideos(){
+  const nV = videos.filter(v => v.tipo !== "imagen").length, nI = videos.length - nV, nS = videos.filter(v => !usosDe(v)).length;
+  $("f-todos").textContent = "Todos · " + videos.length; $("f-video").textContent = "Videos · " + nV;
+  $("f-imagen").textContent = "Imágenes · " + nI; $("f-sinusar").textContent = "Sin usar · " + nS;
+  document.querySelectorAll("[data-ac=filtro]").forEach(c => c.classList.toggle("on", c.dataset.f === filtro));
+  const total = videos.reduce((s, v) => s + (v.bytes || 0), 0);
+  $("contSub").textContent = videos.length + (videos.length === 1 ? " archivo" : " archivos") + (total ? " · " + peso(total) : "") + " · cada uno con su carátula";
+  const q = busca.trim().toLowerCase();
+  const lista = videos.filter(v => (filtro === "todos" || (filtro === "sinusar" ? !usosDe(v) : v.tipo === filtro)) && (!q || String(v.nombre).toLowerCase().indexOf(q) >= 0));
+  $("listaVideos").innerHTML = lista.map(v => tarjetaCont(v)).join("") ||
+    "<div class='vacio' style='grid-column:1/-1'>" + (videos.length ? "Nada coincide con ese filtro." : "Todavía no subiste nada. Usá el botón de subir.") + "</div>";
+}
+
+/* ---------- Hoja de edición ---------- */
+let hoja = null;   // { tipo: lista | elegir | opciones | detalle, id }
+function abrirHoja(tipo, id){ hoja = { tipo: tipo, id: id }; $("hoja").classList.remove("oculto"); pintarHoja(); }
+function cerrarHoja(){ hoja = null; $("hoja").classList.add("oculto"); $("hCuerpo").innerHTML = ""; }
+function pintarHoja(){
+  if(!hoja) return;
+  const c = $("hCuerpo");
+  if(hoja.tipo === "detalle"){
+    const v = videos.find(x => x.id === hoja.id); if(!v){ cerrarHoja(); return; }
+    const donde = tvs.filter(t => items.some(i => i.pantalla_id === t.id && i.video_id === v.id)).map(nomTv);
+    $("hTitulo").textContent = v.tipo === "imagen" ? "Imagen" : "Video";
+    c.innerHTML = "<div class='detalle' data-v='" + v.id + "'><div>" + cov(v) + "</div><div>" +
+      "<label class='lb' style='margin-top:0'>Nombre</label><input type='text' data-ac='vnombre' value='" + esc(v.nombre) + "' maxlength='60'>" +
+      (v.tipo === "imagen" ? "<label class='lb'>Segundos en pantalla</label><input type='number' data-ac='seg' min='2' max='600' value='" + v.segundos + "'>" : "") +
+      "<div class='mut' style='font-size:12px;margin-top:12px;line-height:1.6'>" + [durDe(v) && v.tipo !== "imagen" ? "Dura " + durDe(v) : "", peso(v.bytes)].filter(Boolean).join(" · ") +
+      "<br>" + (donde.length ? "Se usa en: " + esc(donde.join(", ")) : "No está en ninguna pantalla") + "</div></div></div>" +
+      "<div data-v='" + v.id + "'><label class='lb'>Vigencia (opcional)</label><div class='dos'>" +
+        "<div><div class='mut' style='font-size:11px;margin-bottom:4px'>Desde el día</div><input type='date' data-ac='desde' value='" + esc(v.desde || "") + "'></div>" +
+        "<div><div class='mut' style='font-size:11px;margin-bottom:4px'>Hasta el día (inclusive)</div><input type='date' data-ac='hasta' value='" + esc(v.hasta || "") + "'></div></div>" +
+        "<label class='lb'>Franja horaria (opcional)</label><div class='dos'>" +
+        "<div><div class='mut' style='font-size:11px;margin-bottom:4px'>Desde la hora</div><input type='time' data-ac='hini' value='" + esc((v.hora_ini || "").slice(0, 5)) + "'></div>" +
+        "<div><div class='mut' style='font-size:11px;margin-bottom:4px'>Hasta la hora</div><input type='time' data-ac='hfin' value='" + esc((v.hora_fin || "").slice(0, 5)) + "'></div></div>" +
+        "<div class='mut' style='font-size:12px;margin-top:10px;line-height:1.5' id='progEstado'>" + esc(progLinea(v)) + "</div>" +
+        "<div class='mut' style='font-size:11px;margin-top:6px;line-height:1.5'>La noche cuenta de 06:00 a 06:00: \"hasta el sábado\" sigue saliendo hasta el domingo a las 6. La franja puede cruzar la medianoche (ej. 22:00 a 02:00).</div>" +
+        (progDe(v) ? "<button class='btn' style='width:100%;margin-top:10px' data-ac='quitarProg'>Quitar programación</button>" : "") + "</div>" +
+      "<div class='acc' data-v='" + v.id + "'><button class='btn gold crece' data-ac='verV'>" + ico("eye") + "Ver</button>" +
+      "<button class='btn rojo' data-ac='borrarV'>Borrar</button></div>";
+    return;
+  }
+  if(hoja.tipo === "emergencia"){
+    const viejas = tvs.filter(t => enLinea(t) && !playerNuevo(t)).map(nomTv);
+    $("hTitulo").textContent = "Emergencia";
+    c.innerHTML = "<div class='alerta " + (modoAct() === "normal" ? "nar" : "roja") + "'>" + (modoAct() === "normal" ? "Todo normal: las pantallas pasan su contenido." : (modoAct() === "negro" ? "ACTIVA: todas las pantallas en negro." : "ACTIVA: todas las pantallas muestran el cartel.")) + "</div>" +
+      "<button class='btn rojo' style='width:100%;padding:13px' data-ac='modoNegro'>Poner todas las pantallas en negro</button>" +
+      "<label class='lb'>Cartel fijo en todas las pantallas</label><input type='text' id='cartelIn' maxlength='120' placeholder='Ej: En minutos seguimos' value='" + esc(cfg.cartel_texto || "") + "'>" +
+      "<button class='btn' style='width:100%;margin-top:8px;padding:11px' data-ac='modoCartel'>Mostrar este cartel en todas</button>" +
+      "<button class='btn gold' style='width:100%;margin-top:16px;padding:13px' data-ac='modoNormal'>Volver a la normalidad</button>" +
+      "<div class='mut' style='font-size:12px;margin-top:12px;line-height:1.5'>Las TV lo toman en unos 5 segundos. Una TV sin internet no se entera hasta que vuelva la conexión." +
+      (viejas.length ? "<br><b style='color:var(--danger)'>Ojo: " + esc(viejas.join(", ")) + " tiene un player viejo y NO obedece este botón. Hay que actualizar tv.html y recargar esa TV.</b>" : "") + "</div>";
+    return;
+  }
+  if(hoja.tipo === "mensaje"){
+    $("hTitulo").textContent = "Mensaje en pantalla";
+    c.innerHTML = (mensajeActivo() ? "<div class='alerta nar'>En pantalla ahora: «" + esc(cfg.mensaje) + "»</div>" : "") +
+      "<label class='lb' style='margin-top:0'>Texto (sale abajo, sobre el video)</label><input type='text' id='msgIn' maxlength='90' placeholder='Ej: Barra 2 habilitada' value='" + esc(mensajeActivo() ? cfg.mensaje : "") + "'>" +
+      "<label class='lb'>Cuánto tiempo</label><select id='msgDur'><option value='1'>1 minuto</option><option value='5' selected>5 minutos</option><option value='15'>15 minutos</option><option value='60'>1 hora</option><option value='0'>Hasta que lo saque</option></select>" +
+      "<div class='acc'><button class='btn gold crece' style='padding:12px' data-ac='enviarMensaje'>Mostrar en todas</button><button class='btn' data-ac='quitarMensaje'>Quitar</button></div>" +
+      "<div class='mut' style='font-size:12px;margin-top:12px'>Aparece en unos 5 segundos. Necesita Player v1.4 o más nuevo en la TV.</div>";
+    return;
+  }
+  const tv = tvs.find(t => t.id === hoja.id); if(!tv){ cerrarHoja(); return; }
+  const lista = itemsDe(tv);
+  if(hoja.tipo === "lista"){
+    $("hTitulo").textContent = "Lista de " + nomTv(tv);
+    c.innerHTML = "<div data-tv='" + tv.id + "'>" + (lista.map((it, n) => filaItem(it, n, lista.length)).join("") || "<div class='vacio'>Nada asignado todavía.</div>") +
+      "<button class='agregar' data-ac='agregar'>+ Agregar contenido</button></div>";
+  }
+  if(hoja.tipo === "elegir"){
+    $("hTitulo").textContent = "Agregar a " + nomTv(tv);
+    c.innerHTML = "<div class='mut' style='font-size:12px;margin-bottom:10px'>Tocá un contenido para sumarlo al final de la lista. Podés sumar varios.</div>" +
+      "<div class='gridCont' data-tv='" + tv.id + "'>" + (videos.map(v => { const k = lista.filter(i => i.video_id === v.id).length;
+        return tarjetaCont(v, k ? "<span class='veces'>" + (k > 1 ? "×" + k : "✓") + "</span>" : " ", k ? " elegido" : ""); }).join("") ||
+        "<div class='vacio' style='grid-column:1/-1'>Primero subí algo en Contenido.</div>") + "</div>" +
+      "<button class='btn gold' style='width:100%;margin-top:14px;padding:11px' data-ac='cerrarHoja'>Listo</button>";
+  }
+  if(hoja.tipo === "opciones"){
+    $("hTitulo").textContent = nomTv(tv);
+    c.innerHTML = "<div data-tv='" + tv.id + "'><label class='lb' style='margin-top:0'>Orientación</label><select data-ac='orientacion'>" +
+      ORIENT.map(o => "<option value='" + o[0] + "'" + (tv.orientacion === o[0] ? " selected" : "") + ">" + o[1] + "</option>").join("") + "</select>" +
+      "<label class='lb'>Ajuste</label><select data-ac='ajuste'>" +
+      AJUSTE.map(o => "<option value='" + o[0] + "'" + (tv.ajuste === o[0] ? " selected" : "") + ">" + o[1] + "</option>").join("") + "</select>" +
+      "<label class='lb'>Link para abrir en esta TV</label><div class='fila'><div class='link'>" + esc(linkTv(tv)) + "</div><button class='btn' data-ac='copiar'>Copiar</button></div>" +
+      (tvs.length > 1 ? "<button class='btn' style='width:100%;margin-top:16px;padding:11px' data-ac='copiarTodas'>Copiar esta lista a todas las pantallas</button>" : "") +
+      "<div class='fila' style='justify-content:space-between;margin-top:16px'><span class='mut' style='font-size:12px'>" + (tv.version_player ? "Player " + esc(tv.version_player) : "Todavía no se conectó") + "</span>" +
+      "<button class='btn rojo' data-ac='borrarTv'>Eliminar pantalla</button></div></div>";
+  }
+}
+function pintarTodo(){ pintarTvs(); pintarVideos(); pintarHoja(); pintarAlerta(); }
+
+/* ---------- Emergencia y mensaje al instante ---------- */
+const modoAct = () => (cfg.modo === "negro" || cfg.modo === "cartel") ? cfg.modo : "normal";
+const mensajeActivo = () => !!cfg.mensaje && (!cfg.mensaje_hasta || new Date(cfg.mensaje_hasta).getTime() > Date.now());
+function playerNuevo(tv){ const m = /v(\d+)\.(\d+)/.exec(tv.version_player || ""); return !!m && (parseInt(m[1], 10) > 1 || parseInt(m[2], 10) >= 4); }
+async function guardarCfg(o){
+  const filas = Object.keys(o).map(k => ({ cliente_id: CLI, clave: k, valor: o[k] == null ? "" : String(o[k]) }));
+  await api("/rest/v1/pantallas_config?on_conflict=cliente_id,clave", { method: "POST", prefer: "resolution=merge-duplicates", body: filas });
+  filas.forEach(f => { cfg[f.clave] = f.valor; });
+}
+function pintarAlerta(){
+  let h = "";
+  if(modoAct() !== "normal") h += "<div class='alerta roja'>" + ico("alert") + "<span class='crece'>EMERGENCIA ACTIVA: " + (modoAct() === "negro" ? "pantallas en negro" : "cartel fijo en todas") + "</span><button class='btn' data-ac='modoNormal'>Volver a normal</button></div>";
+  if(mensajeActivo()) h += "<div class='alerta nar'>" + ico("msg") + "<span class='crece corta'>Mensaje: «" + esc(cfg.mensaje) + "»</span><button class='btn' data-ac='quitarMensaje'>Quitar</button></div>";
+  $("alerta").innerHTML = h;
+}
+
+/* ---------- Reporte de emisiones ---------- */
+async function cargarReporte(){
+  const desde = fechaTxt(new Date(Date.now() - 6 * 3600000 - (rango - 1) * 86400000));
+  try{ emis = await api("/rest/v1/pantallas_emisiones?select=dia,pantalla_id,video_id,veces&dia=gte." + desde); }
+  catch(e){ emis = []; toast("No se pudo cargar el reporte. " + e.message, true); }
+  pintarReporte();
+}
+function pintarReporte(){
+  document.querySelectorAll("[data-ac=rango]").forEach(c => c.classList.toggle("on", parseInt(c.dataset.r, 10) === rango));
+  const porV = {};
+  emis.forEach(e => { const o = porV[e.video_id] || (porV[e.video_id] = { total: 0, tv: {} }); o.total += e.veces; o.tv[e.pantalla_id] = (o.tv[e.pantalla_id] || 0) + e.veces; });
+  const filas = Object.keys(porV).map(id => ({ v: videos.find(x => x.id === id), d: porV[id] })).filter(x => x.v).sort((a, b) => b.d.total - a.d.total);
+  ordenar();
+  const total = filas.reduce((s, x) => s + x.d.total, 0);
+  $("listaReporte").innerHTML = filas.length
+    ? "<div class='mut' style='font-size:12px;margin-bottom:6px'>" + total + " emisiones en total</div>" + filas.map(x =>
+        "<div class='rep'><span class='mini'>" + cov(x.v) + "</span><div class='crece'><div class='corta' style='font-weight:600'>" + esc(x.v.nombre) + "</div><small>" +
+        tvs.filter(t => x.d.tv[t.id]).map(t => esc(nomTv(t)) + ": " + x.d.tv[t.id]).join(" · ") + "</small></div><b class='num'>" + x.d.total + "</b></div>").join("")
+    : "<div class='vacio'>Todavía no hay emisiones registradas en este período. Las TV empiezan a informar con el Player v1.4.</div>";
+}
+function bajarCsv(){
+  if(!emis.length){ toast("No hay datos para descargar", true); return; }
+  const q = t => '"' + String(t == null ? "" : t).replace(/"/g, '""') + '"';
+  const lineas = ["Fecha;Pantalla;Contenido;Veces"].concat(emis.slice().sort((a, b) => a.dia < b.dia ? -1 : a.dia > b.dia ? 1 : 0).map(e => {
+    const t = tvs.find(x => x.id === e.pantalla_id), v = videos.find(x => x.id === e.video_id);
+    return [e.dia, q(t ? nomTv(t) : "(pantalla eliminada)"), q(v ? v.nombre : "(contenido borrado)"), e.veces].join(";");
+  }));
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["\ufeff" + lineas.join("\r\n")], { type: "text/csv;charset=utf-8" }));
+  a.download = "pantallas-wik-emisiones-" + hoyOp() + ".csv";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+function dosToques(btn, texto){
+  if(btn.classList.contains("seguro")) return true;
+  const antes = btn.innerHTML;
+  btn.classList.add("seguro"); btn.textContent = texto || "¿Seguro?";
+  setTimeout(() => { if(btn.isConnected){ btn.classList.remove("seguro"); btn.innerHTML = antes; } }, 3000);
+  return false;
+}
+
+/* ---------- Acciones (clics) ---------- */
+document.addEventListener("click", e => {
+  const nav = e.target.closest("[data-tab]");
+  if(nav){
+    document.querySelectorAll("[data-tab]").forEach(x => x.classList.toggle("on", x.dataset.tab === nav.dataset.tab));
+    ["tvs","videos","reporte","ajustes"].forEach(t => $("tab-" + t).classList.toggle("oculto", t !== nav.dataset.tab));
+    if(nav.dataset.tab === "reporte") cargarReporte();
+    window.scrollTo(0, 0); return;
+  }
+  if(e.target.id === "hoja"){ cerrarHoja(); return; }
+  const b = e.target.closest("[data-ac]"); if(!b || b.tagName === "INPUT" || b.tagName === "SELECT") return;
+  const ac = b.dataset.ac;
+  if(ac === "cerrarHoja"){ cerrarHoja(); return; }
+  if(ac === "salir"){ salir(); return; }
+  if(ac === "guardarPass"){ cambiarPass(); return; }
+  if(ac === "filtro"){ filtro = b.dataset.f; pintarVideos(); return; }
+  if(ac === "rango"){ rango = parseInt(b.dataset.r, 10) || 1; cargarReporte(); return; }
+  if(ac === "csv"){ bajarCsv(); return; }
+  if(ac === "abrirEmergencia"){ abrirHoja("emergencia", null); return; }
+  if(ac === "abrirMensaje"){ abrirHoja("mensaje", null); return; }
+  if(ac === "modoNegro"){
+    if(!dosToques(b, "Tocá de nuevo: TODAS en negro")) return;
+    intentar(async () => { await guardarCfg({ modo: "negro" }); pintarTodo(); }, "Pantallas en negro"); return;
+  }
+  if(ac === "modoCartel"){
+    const t = ($("cartelIn") ? $("cartelIn").value : "").trim();
+    if(!t){ toast("Escribí el texto del cartel", true); return; }
+    if(!dosToques(b, "Tocá de nuevo para confirmar")) return;
+    intentar(async () => { await guardarCfg({ modo: "cartel", cartel_texto: t }); pintarTodo(); }, "Cartel en todas las pantallas"); return;
+  }
+  if(ac === "modoNormal"){ intentar(async () => { await guardarCfg({ modo: "normal" }); pintarTodo(); }, "Pantallas en modo normal"); return; }
+  if(ac === "enviarMensaje"){
+    const t = ($("msgIn") ? $("msgIn").value : "").trim(), min = parseInt($("msgDur") ? $("msgDur").value : "5", 10);
+    if(!t){ toast("Escribí el mensaje", true); return; }
+    intentar(async () => { await guardarCfg({ mensaje: t, mensaje_hasta: min ? new Date(Date.now() + min * 60000).toISOString() : "" }); cerrarHoja(); pintarTodo(); }, "Mensaje enviado a las pantallas"); return;
+  }
+  if(ac === "quitarMensaje"){ intentar(async () => { await guardarCfg({ mensaje: "", mensaje_hasta: "" }); pintarTodo(); }, "Mensaje quitado"); return; }
+  if(ac === "nuevaTv"){
+    if(MAX_TV && tvs.length >= MAX_TV){ toast("Llegaste al límite de tu plan: " + MAX_TV + " pantallas.", true); return; }
+    intentar(async () => {
+      let n = 1; while(tvs.some(t => numDe(t) === n)) n++;
+      const r = await api("/rest/v1/pantallas_tv", { method: "POST", prefer: "return=representation", body: { codigo: nuevoCodigo(), nombre: "Pantalla " + n, orientacion: 90 } });
+      tvs.push(r[0]); pintarTodo();
+    }, "Pantalla agregada"); return;
+  }
+
+  const elV = b.closest("[data-v]"), elTv = b.closest("[data-tv]");
+  const v = elV ? videos.find(x => x.id === elV.dataset.v) : null;
+  const tv = elTv ? tvs.find(t => t.id === elTv.dataset.tv) : null;
+
+  /* contenido */
+  if(ac === "detalle" && v){ abrirHoja("detalle", v.id); return; }
+  if(ac === "quitarProg" && v){
+    intentar(async () => {
+      const cambio = { desde: null, hasta: null, hora_ini: null, hora_fin: null };
+      await api("/rest/v1/pantallas_videos?id=eq." + v.id, { method: "PATCH", body: cambio });
+      Object.assign(v, cambio); pintarTodo();
+    }, "Programación quitada"); return;
+  }
+  if(ac === "verV" && v){ abrirPrevia(v.nombre, [v], "v", "contain"); return; }
+  if(ac === "borrarV" && v){
+    if(!dosToques(b, "Tocá de nuevo para borrar")) return;
+    intentar(async () => {
+      const tk = await token(), h = { apikey: KEY, Authorization: "Bearer " + tk };
+      await fetch(SB + "/storage/v1/object/" + BUCKET + "/" + v.path, { method: "DELETE", headers: h });
+      if(v.thumb_url){ const tp = v.thumb_url.split("/public/" + BUCKET + "/")[1]; if(tp) await fetch(SB + "/storage/v1/object/" + BUCKET + "/" + tp, { method: "DELETE", headers: h }).catch(() => {}); }
+      await api("/rest/v1/pantallas_videos?id=eq." + v.id, { method: "DELETE" });
+      videos = videos.filter(x => x.id !== v.id); items = items.filter(i => i.video_id !== v.id);
+      cerrarHoja(); pintarTodo();
+    }, "Borrado"); return;
+  }
+  if(!tv) return;
+
+  /* pantallas */
+  const lista = itemsDe(tv);
+  if(ac === "elegirV" && v){
+    intentar(async () => {
+      const r = await api("/rest/v1/pantallas_items", { method: "POST", prefer: "return=representation", body: { pantalla_id: tv.id, video_id: v.id, orden: lista.length ? lista[lista.length-1].orden + 1 : 0 } });
+      items.push(r[0]); pintarTodo();
+    }, "Agregado a " + nomTv(tv)); return;
+  }
+  if(ac === "agregar"){ abrirHoja("elegir", tv.id); return; }
+  if(ac === "editarLista"){ abrirHoja("lista", tv.id); return; }
+  if(ac === "opciones"){ abrirHoja("opciones", tv.id); return; }
+  if(ac === "copiarTodas"){
+    if(!dosToques(b, "Tocá de nuevo: reemplaza las otras listas")) return;
+    intentar(async () => {
+      const otras = tvs.filter(t => t.id !== tv.id);
+      for(const o of otras){
+        await api("/rest/v1/pantallas_items?pantalla_id=eq." + o.id, { method: "DELETE" });
+        items = items.filter(i => i.pantalla_id !== o.id);
+        if(lista.length){
+          const r = await api("/rest/v1/pantallas_items", { method: "POST", prefer: "return=representation", body: lista.map((it, k) => ({ pantalla_id: o.id, video_id: it.video_id, orden: k, giro: it.giro || 0 })) });
+          items = items.concat(r);
+        }
+      }
+      cerrarHoja(); pintarTodo();
+    }, "Lista copiada a todas las pantallas"); return;
+  }
+  if(ac === "previa"){
+    const l2 = lista.map(i => { const x = videoDe(i); return x ? Object.assign({}, x, { giro: i.giro || 0 }) : null; }).filter(Boolean);
+    if(!l2.length){ toast("Esta pantalla no tiene nada asignado", true); return; }
+    abrirPrevia(nomTv(tv), l2, esVertical(tv) ? "v" : "h", tv.ajuste); return;
+  }
+  if(ac === "copiar"){
+    const txt = linkTv(tv);
+    if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => toast("Link copiado"), () => toast("Copialo a mano", true));
+    else toast("Copialo a mano", true);
+    return;
+  }
+  if(ac === "borrarTv"){
+    if(!dosToques(b, "Tocá de nuevo para eliminar")) return;
+    intentar(async () => {
+      await api("/rest/v1/pantallas_tv?id=eq." + tv.id, { method: "DELETE" });
+      tvs = tvs.filter(t => t.id !== tv.id); items = items.filter(i => i.pantalla_id !== tv.id);
+      cerrarHoja(); pintarTodo();
+    }, "Pantalla eliminada"); return;
+  }
+  const fila = b.closest("[data-item]"); if(!fila) return;
+  const n = lista.findIndex(i => i.id === fila.dataset.item); if(n < 0) return;
+  if(ac === "girar"){
+    const g = ((lista[n].giro || 0) + 90) % 360;
+    intentar(async () => {
+      await api("/rest/v1/pantallas_items?id=eq." + lista[n].id, { method: "PATCH", body: { giro: g } });
+      lista[n].giro = g; pintarTodo();
+    }, g ? "Girado " + g + "° en " + tv.nombre : "Sin giro en " + tv.nombre); return;
+  }
+  if(ac === "sacar"){
+    intentar(async () => {
+      await api("/rest/v1/pantallas_items?id=eq." + lista[n].id, { method: "DELETE" });
+      items = items.filter(i => i.id !== lista[n].id); pintarTodo();
+    }); return;
+  }
+  if(ac === "subir" || ac === "bajar"){
+    const m = ac === "subir" ? n - 1 : n + 1; if(m < 0 || m >= lista.length) return;
+    const t = lista[n]; lista[n] = lista[m]; lista[m] = t;
+    intentar(async () => {
+      await Promise.all(lista.map((it, k) => { it.orden = k; return api("/rest/v1/pantallas_items?id=eq." + it.id, { method: "PATCH", body: { orden: k } }); }));
+      pintarTodo();
+    });
+  }
+});
+
+/* ---------- Acciones (campos) ---------- */
+document.addEventListener("change", e => {
+  const el = e.target, ac = el.dataset.ac; if(!ac) return;
+  const elTv = el.closest("[data-tv]"), elV = el.closest("[data-v]");
+  if(elTv && (ac === "nombre" || ac === "sector" || ac === "orientacion" || ac === "ajuste")){
+    const tv = tvs.find(t => t.id === elTv.dataset.tv); if(!tv) return;
+    let cambio = null;
+    if(ac === "nombre"){ const n = el.value.trim(); if(!n){ el.value = tv.nombre; return; } cambio = { nombre: n }; }
+    if(ac === "sector") cambio = { sector: el.value.trim() || null };
+    if(ac === "orientacion") cambio = { orientacion: parseInt(el.value, 10) };
+    if(ac === "ajuste") cambio = { ajuste: el.value };
+    intentar(async () => {
+      await api("/rest/v1/pantallas_tv?id=eq." + tv.id, { method: "PATCH", body: cambio });
+      Object.assign(tv, cambio); pintarTvs();
+    }, "Guardado");
+  }
+  if(elV && (ac === "desde" || ac === "hasta" || ac === "hini" || ac === "hfin")){
+    const v = videos.find(x => x.id === elV.dataset.v); if(!v) return;
+    const campo = { desde: "desde", hasta: "hasta", hini: "hora_ini", hfin: "hora_fin" }[ac];
+    const cambio = {}; cambio[campo] = el.value || null;
+    intentar(async () => {
+      await api("/rest/v1/pantallas_videos?id=eq." + v.id, { method: "PATCH", body: cambio });
+      Object.assign(v, cambio); pintarTvs(); pintarVideos();
+      const pe = $("progEstado");
+      if(pe) pe.textContent = (!!v.hora_ini !== !!v.hora_fin) ? "Falta completar la otra hora: la franja se aplica recién con las dos." : progLinea(v);
+    }, "Guardado");
+    return;
+  }
+  if(elV && (ac === "vnombre" || ac === "seg")){
+    const v = videos.find(x => x.id === elV.dataset.v); if(!v) return;
+    let cambio = null;
+    if(ac === "vnombre"){ const n = el.value.trim(); if(!n){ el.value = v.nombre; return; } cambio = { nombre: n }; }
+    if(ac === "seg"){ const s = Math.min(600, Math.max(2, parseInt(el.value, 10) || 10)); el.value = s; cambio = { segundos: s }; }
+    intentar(async () => {
+      await api("/rest/v1/pantallas_videos?id=eq." + v.id, { method: "PATCH", body: cambio });
+      Object.assign(v, cambio); pintarTvs(); pintarVideos();
+    }, "Guardado");
+  }
+});
+$("buscar").addEventListener("input", e => { busca = e.target.value; pintarVideos(); });
+
+/* ---------- Subir contenido ---------- */
+async function subirArchivo(file){
+  const tk = await token();
+  const esImg = file.type.indexOf("image/") === 0;
+  const local = URL.createObjectURL(file);
+  const cap = await capturar(local, !esImg).catch(() => null);
+  URL.revokeObjectURL(local);
+  const limpio = file.name.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-zA-Z0-9._-]+/g, "-").slice(-60);
+  const path = CLI + "/" + Date.now() + "-" + limpio;
+  const fila = document.createElement("div"); fila.className = "card";
+  fila.innerHTML = "<div class='fila' style='justify-content:space-between'><div class='corta crece'>" + esc(file.name) + "</div><span class='mut' data-p>0%</span></div><div class='barraP'><i></i></div>";
+  $("subidas").appendChild(fila);
+  try{
+    await new Promise((ok, mal) => {
+      const x = new XMLHttpRequest();
+      x.open("POST", SB + "/storage/v1/object/" + BUCKET + "/" + path);
+      x.setRequestHeader("apikey", KEY);
+      x.setRequestHeader("Authorization", "Bearer " + tk);
+      x.setRequestHeader("Content-Type", file.type || "application/octet-stream");
+      x.setRequestHeader("cache-control", "max-age=31536000");
+      x.upload.onprogress = ev => { if(!ev.lengthComputable) return; const p = Math.round(ev.loaded / ev.total * 100); fila.querySelector("i").style.width = p + "%"; fila.querySelector("[data-p]").textContent = p + "%"; };
+      x.onerror = () => mal(new Error("se cortó la conexión"));
+      x.onload = () => {
+        if(x.status >= 200 && x.status < 300) ok();
+        else mal(new Error(x.status === 413 || /too large|exceeded/i.test(x.responseText) ? "pesa más de lo que permite el almacenamiento" : (x.status === 403 || x.status === 401 ? "tu sesión no tiene permiso" : "error " + x.status)));
+      };
+      x.send(file);
+    });
+    let thumb = null;
+    if(cap && cap.blob){ try{ thumb = await subirCaratula(path, cap.blob); }catch(e){} }
+    const r = await api("/rest/v1/pantallas_videos", { method: "POST", prefer: "return=representation", body: {
+      nombre: file.name.replace(/\.[^.]+$/, "").slice(0, 60), tipo: esImg ? "imagen" : "video", path: path,
+      url: SB + "/storage/v1/object/public/" + BUCKET + "/" + path, bytes: file.size,
+      thumb_url: thumb, duracion: cap && cap.dur ? Math.round(cap.dur * 10) / 10 : null } });
+    videos.unshift(r[0]);
+  }finally{ fila.remove(); }
+}
+$("archivos").addEventListener("change", async e => {
+  const lista = Array.from(e.target.files || []); e.target.value = "";
+  for(const f of lista){
+    if(f.type.indexOf("video/") !== 0 && f.type.indexOf("image/") !== 0){ toast(f.name + ": no es video ni imagen", true); continue; }
+    try{ await subirArchivo(f); toast("Subido: " + f.name); }
+    catch(err){ toast(f.name + ": " + err.message, true); }
+    pintarTodo();
+  }
+});
+
+/* ---------- Vista previa (así lo ve la gente parada frente a la TV) ---------- */
+let previa = null;
+function pvQuitar(el){
+  if(!el) return;
+  try{ if(el.tagName === "VIDEO"){ el.onended = null; el.onerror = null; el.pause(); el.removeAttribute("src"); el.load(); } }catch(e){}
+  if(el.parentNode) el.parentNode.removeChild(el);
+}
+function pvMostrar(i){
+  const p = previa; if(!p) return;
+  const mio = ++p.turno; clearTimeout(p.timer);
+  p.idx = ((i % p.lista.length) + p.lista.length) % p.lista.length;
+  const it = p.lista[p.idx];
+  const pre = (p.lista.length > 1 ? (p.idx + 1) + " de " + p.lista.length + " · " : "") + it.nombre;
+  $("mSub").textContent = pre + " · cargando…";
+  let el, evento;
+  if(it.tipo === "imagen"){ el = new Image(); evento = "load"; }
+  else{
+    el = document.createElement("video");
+    el.muted = true; el.playsInline = true; el.preload = "auto";
+    if(p.lista.length === 1) el.loop = true;
+    evento = "canplay";
+  }
+  let hecho = false;
+  const seguir = est => {
+    if(hecho) return; hecho = true;
+    if(previa !== p || mio !== p.turno){ pvQuitar(el); return; }
+    if(est === "error"){
+      pvQuitar(el); $("mSub").textContent = it.nombre + " · no se pudo cargar";
+      if(p.lista.length > 1) p.timer = setTimeout(() => pvMostrar(p.idx + 1), 2500);
+      return;
+    }
+    $("mSub").textContent = pre;
+    el.className = "medio"; el.style.objectFit = p.ajuste;
+    if(it.giro === 90 || it.giro === 270){
+      const t = $("mTele");
+      el.style.cssText += ";top:50%;left:50%;right:auto;bottom:auto;width:" + t.clientHeight + "px;height:" + t.clientWidth + "px;transform:translate(-50%,-50%) rotate(" + it.giro + "deg)";
+    }else if(it.giro === 180){ el.style.transform = "rotate(180deg)"; }
+    $("mTele").appendChild(el);
+    if(it.tipo === "imagen"){ p.timer = setTimeout(() => pvMostrar(p.idx + 1), (it.segundos || 10) * 1000); }
+    else{
+      el.onended = () => pvMostrar(p.idx + 1);
+      el.onerror = () => { p.timer = setTimeout(() => pvMostrar(p.idx + 1), 2500); };
+      const pr = el.play(); if(pr && pr.catch) pr.catch(() => {});
+    }
+    requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("on")));
+    const viejo = p.actual; p.actual = el;
+    setTimeout(() => pvQuitar(viejo), 700);
+  };
+  el.addEventListener(evento, () => seguir("ok"), { once: true });
+  el.addEventListener("error", () => seguir("error"), { once: true });
+  setTimeout(() => seguir("lento"), 15000);
+  el.src = it.url;
+}
+function abrirPrevia(titulo, lista, forma, ajuste){
+  cerrarPrevia();
+  $("mTitulo").textContent = titulo;
+  $("mTele").className = "tele " + forma;
+  $("modal").classList.remove("oculto");
+  previa = { lista: lista, ajuste: ajuste, idx: 0, turno: 0, actual: null, timer: null };
+  pvMostrar(0);
+}
+function cerrarPrevia(){
+  if(previa){ previa.turno++; clearTimeout(previa.timer); }
+  previa = null;
+  Array.from($("mTele").children).forEach(pvQuitar);
+  $("modal").classList.add("oculto");
+}
+$("mCerrar").onclick = cerrarPrevia;
+$("modal").addEventListener("click", e => { if(e.target.id === "modal") cerrarPrevia(); });
+
+/* ---------- Ajustes ---------- */
+async function cambiarPass(){
+  const p = $("passNueva").value;
+  if(p.length < 8){ toast("Usá al menos 8 caracteres", true); return; }
+  try{
+    await auth("PUT", "user", { password: p }, await token());
+    $("passNueva").value = ""; toast("Contraseña cambiada");
+  }catch(e){ toast("No se pudo cambiar. " + e.message, true); }
+}
+
+iniciar();
+</script>
+</body>
+</html>
