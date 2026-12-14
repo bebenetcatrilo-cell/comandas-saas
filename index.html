@@ -726,6 +726,15 @@
     </div>
   </section>
 
+  <!-- PANTALLAS W (modulo embebido dentro de Comandas) -->
+  <section id="pwView" class="hidden">
+    <div class="mv-head">
+      <button class="icon-btn menu-btn" onclick="openSidebar()" title="Menú">☰</button>
+      <h2>📺 Pantallas W</h2>
+    </div>
+    <iframe id="pwFrame" title="Pantallas W" style="border:0; width:100%; height:calc(100dvh - 56px); display:block; background:#101014;"></iframe>
+  </section>
+
   <!-- STOCK COCINA -->
   <section id="stockView" class="hidden">
     <div class="mv-head">
@@ -891,7 +900,7 @@ function aplicarColorMarca(color){
 }
 let roundAdds = {};              // productos agregados en esta ronda (para la comanda de cocina)
 let appConfig = { auto_comanda: true, consumo_pin: '' };  // opciones del sistema (tabla config)
-const APP_BUILD = "v41";  // 2026-12-13 (modulo Pantallas W: solapa en menu + plan en superadmin + panel/player multi-cliente)
+const APP_BUILD = "v42";  // 2026-12-13 (Pantallas W abre embebido dentro de Comandas, a la derecha, no en otra pagina)
 
 /* ===================================================================
    Init
@@ -1460,7 +1469,7 @@ async function submitPin(){
    Navegación
    =================================================================== */
 function showView(id){
-  ['login','mesasView','mesaView','deliveryView','stockView','prodView','adminView','cajaView','pantallaView','printStationView','opcionesView','ayudaView'].forEach(s=>{
+  ['login','mesasView','mesaView','deliveryView','stockView','prodView','adminView','cajaView','pantallaView','printStationView','opcionesView','ayudaView','pwView'].forEach(s=>{
     const el=document.getElementById(s); if(el) el.classList.toggle('hidden', s!==id);
   });
 }
@@ -1498,7 +1507,7 @@ function navTo(k){
   if(k==='opciones'){ abrirOpciones(); return; }
   if(k==='ayuda'){ goAyuda(); return; }
   if(k==='delivery'){ goDelivery(); return; }
-  if(k==='pantallasw'){ location.href='pantallas/'; return; }
+  if(k==='pantallasw'){ goPantallasW(); return; }
   if(k==='stock'){ goStock(); return; }
   if(k==='mesas') goMesas();
   else if(k==='caja'){ openCaja(); }
@@ -1510,6 +1519,12 @@ function navTo(k){
 }
 function setActiveMenu(k){
   document.querySelectorAll('.sb-item[data-k]').forEach(b=>b.classList.toggle('active', b.dataset.k===k));
+}
+function goPantallasW(){
+  closeSidebar();
+  const f=document.getElementById('pwFrame');
+  if(f && !f.getAttribute('src')){ f.setAttribute('src','pantallas/?embed=1'); }
+  showView('pwView'); setActiveMenu('pantallasw');
 }
 
 async function loadConfig(){

@@ -205,6 +205,9 @@
     .ajustes{max-width:520px}
     .herr{max-width:520px}
   }
+  /* Embebido dentro de Comandas: Comandas ya pone el encabezado y el menú */
+  html.embed header.barra{display:none}
+  html.embed [data-ac="salir"]{display:none}
 </style>
 </head>
 <body>
@@ -373,6 +376,9 @@ const AJUSTE = [["cover","Llenar la pantalla (recorta bordes)"],["contain","Most
 
 const $ = id => document.getElementById(id);
 const ico = n => "<svg><use href='#i-" + n + "'/></svg>";
+// ¿Va embebido dentro de Comandas (iframe)? Entonces oculta su header/salir y no se redirige solo.
+const EMBED = new URLSearchParams(location.search).get("embed") === "1" || (window.top !== window.self);
+if(EMBED){ try{ document.documentElement.classList.add("embed"); }catch(e){} }
 ["buildLogin","aBuild"].forEach(i => $(i).textContent = "Pantallas W · " + APP_BUILD);
 $("sBuild").textContent = APP_BUILD.split("· ")[1] + " · " + APP_BUILD.split(" ·")[0];
 $("bBuild").textContent = APP_BUILD.split("· ")[1];
@@ -387,7 +393,7 @@ function toast(msg, mal){
 }
 
 /* ---------- Sesión: la toma del sistema de Comandas (mismo dominio), sin segundo login ---------- */
-function irAComandas(){ try{ location.replace("../"); }catch(e){ location.href = "../"; } }
+function irAComandas(){ if(EMBED){ try{ toast("Volvé a entrar desde Comandas.", true); }catch(e){} return; } try{ location.replace("../"); }catch(e){ location.href = "../"; } }
 function _leerSS(){
   try{ let o = JSON.parse(lsGet(SS_KEY) || "null"); if(o && o.currentSession) o = o.currentSession; return (o && o.access_token) ? o : null; }
   catch(e){ return null; }
