@@ -462,6 +462,11 @@
 
   /* config no seteada */
   #config-warn{margin:14px 0; padding:12px 14px; border-radius:12px; background:#FBE9D8; color:var(--terra-deep); font-size:13px; max-width:320px; text-align:center;}
+
+  /* Opciones: cada opcion en su propia tarjeta */
+  #opcForm .opc-card{background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px 16px 18px; margin-bottom:14px; box-shadow:0 1px 3px rgba(0,0,0,.06);}
+  body.tema-wikend #opcForm .opc-card{background:#1E1726; border-color:rgba(255,255,255,.07); box-shadow:0 2px 10px rgba(0,0,0,.35);}
+  #opcForm .opc-card > label:first-child{margin-top:0;}
 </style>
 </head>
 <body class="tema-wikend">
@@ -900,7 +905,7 @@ function aplicarColorMarca(color){
 }
 let roundAdds = {};              // productos agregados en esta ronda (para la comanda de cocina)
 let appConfig = { auto_comanda: true, consumo_pin: '' };  // opciones del sistema (tabla config)
-const APP_BUILD = "v43";  // 2026-12-18 (el comercio edita su WhatsApp del delivery desde Opciones, sin depender del superadmin)
+const APP_BUILD = "v44";  // 2026-12-18 (Opciones: cada opcion en su propia tarjeta, bien separada)
 
 /* ===================================================================
    Init
@@ -1544,46 +1549,58 @@ function abrirOpciones(){
   let esImpresora=false; try{ esImpresora = localStorage.getItem('tw_printer')==='1'; }catch(e){}
   const ov=document.getElementById('opcForm');
   ov.innerHTML=`
-    <label class="chk"><input id="_auto" type="checkbox" ${appConfig.auto_comanda?'checked':''}> Imprimir comanda automáticamente al cargar productos</label>
-    <p style="margin:8px 0 14px;color:var(--ink-soft);font-size:12.5px;">Si está activo, cuando una moza confirma un pedido la comanda se manda sola a la cocina, sin tener que tildar nada.</p>
-    <label class="chk"><input id="_prn" type="checkbox" ${esImpresora?'checked':''}> Imprimir en ESTA compu (estación de impresión)</label>
-    <p style="margin:8px 0 0;color:var(--ink-soft);font-size:12.5px;">Activá esto <b>solo en la compu del mostrador</b> que tiene la impresora. Así esta máquina imprime sola los tickets y comandas en segundo plano, sin entrar a la pantalla "Impresora" ni loguearte con ese usuario. (Para que salga sin el cartel, abrila con el .bat / modo kiosk.)</p>
-    <hr style="border:none;border-top:1px solid var(--line);margin:14px 0;">
-    <label style="display:block;font-weight:600;margin-bottom:6px;">🔒 Clave para Consumo personal</label>
-    <input id="_cpin" inputmode="numeric" autocomplete="off" maxlength="12" value="${esc(appConfig.consumo_pin||'')}" placeholder="Vacío = sin clave" style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:16px;">
-    <p style="margin:8px 0 0;color:var(--ink-soft);font-size:12.5px;">Si ponés una clave, el sistema la pide antes de cobrar un <b>Consumo personal</b>, así no lo hace cualquiera. Dejala vacía para no pedir clave.</p>
-    <hr style="border:none;border-top:1px solid var(--line);margin:14px 0;">
-    <label style="display:block;font-weight:600;margin-bottom:6px;">📱 WhatsApp del delivery</label>
-    <input id="_tel" inputmode="tel" autocomplete="off" value="${esc((CLIENTE&&CLIENTE.telefono)||'')}" placeholder="Ej: 2954 46-8585" style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:16px;">
-    <p style="margin:8px 0 0;color:var(--ink-soft);font-size:12.5px;">Es el número al que le <b>llegan los pedidos del delivery</b> por WhatsApp. Poné tu número con característica (ej: 2954 46-8585); el sistema le agrega solo el código de país. Lo podés cambiar cuando quieras.</p>
-    <hr style="border:none;border-top:1px solid var(--line);margin:14px 0;">
-    <label style="display:block;font-weight:600;margin-bottom:6px;">🖼️ Logo del local</label>
-    <div id="_logoPrev" style="text-align:center;margin-bottom:8px;">${CLIENTE&&CLIENTE.logo?`<img src="${CLIENTE.logo}" style="max-width:150px;max-height:90px;border-radius:8px;">`:'<span style="color:var(--ink-soft);font-size:13px;">Sin logo cargado</span>'}</div>
-    <input id="_logoFile" type="file" accept="image/*" style="width:100%;font-size:14px;color:var(--ink-soft);">
-    <button class="btn btn-soft" id="_logoDel" style="width:100%;margin-top:8px;">Quitar logo</button>
-    <p style="margin:8px 0 0;color:var(--ink-soft);font-size:12.5px;">Aparece en el login, arriba de la pantalla, en los tickets y en tu link de pedido. Mejor una imagen cuadrada o apaisada, con fondo claro o transparente.</p>
-    <hr style="border:none;border-top:1px solid var(--line);margin:14px 0;">
-    <label style="display:block;font-weight:600;margin-bottom:6px;">🎨 Color del local</label>
-    <input id="_color" type="color" value="${(CLIENTE&&CLIENTE.color)||'#FF6B25'}" style="width:100%;height:46px;border:1px solid var(--line);border-radius:10px;background:transparent;cursor:pointer;">
-    <p style="margin:8px 0 0;color:var(--ink-soft);font-size:12.5px;">El color que identifica tu local. Pinta los botones y detalles de todo el sistema. (El modo día/noche se cambia desde el menú lateral 🌗.)</p>
-    <hr style="border:none;border-top:1px solid var(--line);margin:14px 0;">
-    <label style="display:block;font-weight:600;margin-bottom:6px;">🏞️ Fondo de la página de pedido</label>
-    <div id="_fondoPrev" style="text-align:center;margin-bottom:8px;">${CLIENTE&&CLIENTE.fondo?`<img src="${CLIENTE.fondo}" style="max-width:100%;max-height:90px;border-radius:8px;object-fit:cover;">`:'<span style="color:var(--ink-soft);font-size:13px;">Sin fondo</span>'}</div>
-    <input id="_fondoFile" type="file" accept="image/*" style="width:100%;font-size:14px;color:var(--ink-soft);">
-    <button class="btn btn-soft" id="_fondoDel" style="width:100%;margin-top:8px;">Quitar fondo</button>
-    <p style="margin:8px 0 0;color:var(--ink-soft);font-size:12.5px;">La imagen grande de arriba en tu link de pedido (una foto del local, un plato, el frente...).</p>
-    <hr style="border:none;border-top:1px solid var(--line);margin:14px 0;">
-    <label style="display:block;font-weight:600;margin-bottom:6px;">📖 Fondo de la carta</label>
-    <div id="_fondoCartaPrev" style="text-align:center;margin-bottom:8px;">${CLIENTE&&CLIENTE.fondo_carta?`<img src="${CLIENTE.fondo_carta}" style="max-width:100%;max-height:90px;border-radius:8px;object-fit:cover;">`:'<span style="color:var(--ink-soft);font-size:13px;">Sin fondo</span>'}</div>
-    <input id="_fondoCartaFile" type="file" accept="image/*" style="width:100%;font-size:14px;color:var(--ink-soft);">
-    <button class="btn btn-soft" id="_fondoCartaDel" style="width:100%;margin-top:8px;">Quitar fondo</button>
-    <p style="margin:8px 0 0;color:var(--ink-soft);font-size:12.5px;">La imagen de arriba en la carta que ven los clientes (el link de "solo ver").</p>
-    <hr style="border:none;border-top:1px solid var(--line);margin:14px 0;">
-    <button class="btn btn-soft" id="_testprn" style="width:100%;">🖨️ Probar impresión Sunmi</button>
-    <p style="margin:8px 0 0;color:var(--ink-soft);font-size:12.5px;">Imprime un ticket de prueba en la <b>impresora interna</b>. Solo funciona abriendo el sistema desde la <b>app de la Sunmi</b>.</p>
-    <hr style="border:none;border-top:1px solid var(--line);margin:14px 0;">
-    <button class="btn btn-soft" id="_dlbat" style="width:100%;">⬇️ Descargar estación de impresión (.bat)</button>
-    <p style="margin:8px 0 0;color:var(--ink-soft);font-size:12.5px;">Para la PC del mostrador: hace que imprima <b>sin el cartel</b>. Se descarga con una clave (pedísela al administrador).</p>
+    <div class="opc-card">
+      <label class="chk" style="margin-top:0;"><input id="_auto" type="checkbox" ${appConfig.auto_comanda?'checked':''}> Imprimir comanda automáticamente al cargar productos</label>
+      <p style="margin:8px 0 0;color:var(--ink-soft);font-size:12.5px;">Si está activo, cuando una moza confirma un pedido la comanda se manda sola a la cocina, sin tener que tildar nada.</p>
+    </div>
+    <div class="opc-card">
+      <label class="chk" style="margin-top:0;"><input id="_prn" type="checkbox" ${esImpresora?'checked':''}> Imprimir en ESTA compu (estación de impresión)</label>
+      <p style="margin:8px 0 0;color:var(--ink-soft);font-size:12.5px;">Activá esto <b>solo en la compu del mostrador</b> que tiene la impresora. Así esta máquina imprime sola los tickets y comandas en segundo plano, sin entrar a la pantalla "Impresora" ni loguearte con ese usuario. (Para que salga sin el cartel, abrila con el .bat / modo kiosk.)</p>
+    </div>
+    <div class="opc-card">
+      <label style="display:block;font-weight:700;margin-bottom:8px;">🔒 Clave para Consumo personal</label>
+      <input id="_cpin" inputmode="numeric" autocomplete="off" maxlength="12" value="${esc(appConfig.consumo_pin||'')}" placeholder="Vacío = sin clave" style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--cream);color:var(--ink);font-size:16px;">
+      <p style="margin:8px 0 0;color:var(--ink-soft);font-size:12.5px;">Si ponés una clave, el sistema la pide antes de cobrar un <b>Consumo personal</b>, así no lo hace cualquiera. Dejala vacía para no pedir clave.</p>
+    </div>
+    <div class="opc-card">
+      <label style="display:block;font-weight:700;margin-bottom:8px;">📱 WhatsApp del delivery</label>
+      <input id="_tel" inputmode="tel" autocomplete="off" value="${esc((CLIENTE&&CLIENTE.telefono)||'')}" placeholder="Ej: 2954 46-8585" style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--cream);color:var(--ink);font-size:16px;">
+      <p style="margin:8px 0 0;color:var(--ink-soft);font-size:12.5px;">Es el número al que le <b>llegan los pedidos del delivery</b> por WhatsApp. Poné tu número con característica (ej: 2954 46-8585); el sistema le agrega solo el código de país. Lo podés cambiar cuando quieras.</p>
+    </div>
+    <div class="opc-card">
+      <label style="display:block;font-weight:700;margin-bottom:8px;">🖼️ Logo del local</label>
+      <div id="_logoPrev" style="text-align:center;margin-bottom:8px;">${CLIENTE&&CLIENTE.logo?`<img src="${CLIENTE.logo}" style="max-width:150px;max-height:90px;border-radius:8px;">`:'<span style="color:var(--ink-soft);font-size:13px;">Sin logo cargado</span>'}</div>
+      <input id="_logoFile" type="file" accept="image/*" style="width:100%;font-size:14px;color:var(--ink-soft);">
+      <button class="btn btn-soft" id="_logoDel" style="width:100%;margin-top:8px;">Quitar logo</button>
+      <p style="margin:8px 0 0;color:var(--ink-soft);font-size:12.5px;">Aparece en el login, arriba de la pantalla, en los tickets y en tu link de pedido. Mejor una imagen cuadrada o apaisada, con fondo claro o transparente.</p>
+    </div>
+    <div class="opc-card">
+      <label style="display:block;font-weight:700;margin-bottom:8px;">🎨 Color del local</label>
+      <input id="_color" type="color" value="${(CLIENTE&&CLIENTE.color)||'#FF6B25'}" style="width:100%;height:46px;border:1px solid var(--line);border-radius:10px;background:transparent;cursor:pointer;">
+      <p style="margin:8px 0 0;color:var(--ink-soft);font-size:12.5px;">El color que identifica tu local. Pinta los botones y detalles de todo el sistema. (El modo día/noche se cambia desde el menú lateral 🌗.)</p>
+    </div>
+    <div class="opc-card">
+      <label style="display:block;font-weight:700;margin-bottom:8px;">🏞️ Fondo de la página de pedido</label>
+      <div id="_fondoPrev" style="text-align:center;margin-bottom:8px;">${CLIENTE&&CLIENTE.fondo?`<img src="${CLIENTE.fondo}" style="max-width:100%;max-height:90px;border-radius:8px;object-fit:cover;">`:'<span style="color:var(--ink-soft);font-size:13px;">Sin fondo</span>'}</div>
+      <input id="_fondoFile" type="file" accept="image/*" style="width:100%;font-size:14px;color:var(--ink-soft);">
+      <button class="btn btn-soft" id="_fondoDel" style="width:100%;margin-top:8px;">Quitar fondo</button>
+      <p style="margin:8px 0 0;color:var(--ink-soft);font-size:12.5px;">La imagen grande de arriba en tu link de pedido (una foto del local, un plato, el frente...).</p>
+    </div>
+    <div class="opc-card">
+      <label style="display:block;font-weight:700;margin-bottom:8px;">📖 Fondo de la carta</label>
+      <div id="_fondoCartaPrev" style="text-align:center;margin-bottom:8px;">${CLIENTE&&CLIENTE.fondo_carta?`<img src="${CLIENTE.fondo_carta}" style="max-width:100%;max-height:90px;border-radius:8px;object-fit:cover;">`:'<span style="color:var(--ink-soft);font-size:13px;">Sin fondo</span>'}</div>
+      <input id="_fondoCartaFile" type="file" accept="image/*" style="width:100%;font-size:14px;color:var(--ink-soft);">
+      <button class="btn btn-soft" id="_fondoCartaDel" style="width:100%;margin-top:8px;">Quitar fondo</button>
+      <p style="margin:8px 0 0;color:var(--ink-soft);font-size:12.5px;">La imagen de arriba en la carta que ven los clientes (el link de "solo ver").</p>
+    </div>
+    <div class="opc-card">
+      <button class="btn btn-soft" id="_testprn" style="width:100%;">🖨️ Probar impresión Sunmi</button>
+      <p style="margin:8px 0 0;color:var(--ink-soft);font-size:12.5px;">Imprime un ticket de prueba en la <b>impresora interna</b>. Solo funciona abriendo el sistema desde la <b>app de la Sunmi</b>.</p>
+    </div>
+    <div class="opc-card">
+      <button class="btn btn-soft" id="_dlbat" style="width:100%;">⬇️ Descargar estación de impresión (.bat)</button>
+      <p style="margin:8px 0 0;color:var(--ink-soft);font-size:12.5px;">Para la PC del mostrador: hace que imprima <b>sin el cartel</b>. Se descarga con una clave (pedísela al administrador).</p>
+    </div>
     <div class="row" style="margin-top:16px; margin-bottom:34px;"><button class="btn btn-soft" id="_x">Volver</button><button class="btn btn-gold" id="_s">Guardar</button></div>`;
   let nuevoLogo=undefined; // undefined=no cambia, ''=quitar, dataURL=nuevo
   ov.querySelector('#_logoFile').onchange=(ev)=>{
