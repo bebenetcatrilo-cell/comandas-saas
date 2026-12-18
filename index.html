@@ -900,7 +900,7 @@ function aplicarColorMarca(color){
 }
 let roundAdds = {};              // productos agregados en esta ronda (para la comanda de cocina)
 let appConfig = { auto_comanda: true, consumo_pin: '' };  // opciones del sistema (tabla config)
-const APP_BUILD = "v42";  // 2026-12-13 (Pantallas W abre embebido dentro de Comandas, a la derecha, no en otra pagina)
+const APP_BUILD = "v43";  // 2026-12-18 (el comercio edita su WhatsApp del delivery desde Opciones, sin depender del superadmin)
 
 /* ===================================================================
    Init
@@ -925,6 +925,7 @@ const HELP=[
  {q:'¿Cómo cargo un delivery a mano?', a:'Menú → Delivery → "+ Nuevo delivery". Cargás nombre, teléfono y dirección, y después le sumás los productos igual que a una mesa.', tags:'delivery pedido domicilio nuevo manual telefono direccion'},
  {q:'¿Qué es el link para que los clientes pidan solos?', a:'En Delivery hay un link propio de tu local. Lo compartís por WhatsApp o Instagram y tus clientes arman el pedido solos; entra directo a tu Delivery. Podés copiarlo, compartirlo o mostrar el QR.', tags:'link autopedido pedir solos clientes online carta qr compartir whatsapp'},
  {q:'¿Cómo activo o pauso los envíos a domicilio?', a:'Menú → Delivery → arriba de todo tenés el botón "Pausar envíos / Activar envíos". Cuando pausás, los clientes que entran al link solo pueden pedir PARA RETIRAR (les aparece el aviso "no hacemos envíos"). Cuando activás, vuelven a poder pedir envío a domicilio. La página de pedidos siempre funciona; esto solo prende o apaga los envíos.', tags:'delivery envio envios activar pausar desactivar prender apagar retiro toggle boton domicilio'},
+ {q:'¿Cómo cambio el número de WhatsApp al que llegan los pedidos del delivery?', a:'Menú → Opciones → campo "📱 WhatsApp del delivery". Escribís tu número con característica (ej: 2954 46-8585) y tocás Guardar. A ese número le llegan los pedidos que hacen los clientes desde el link. Lo podés cambiar cuando quieras, no depende de nadie más.', tags:'telefono whatsapp numero delivery pedido cambiar editar contacto celular'},
  {q:'Cargué un producto pero no aparece en el link de pedido', a:'El producto tiene que estar Activo y marcado "en carta" o "en delivery". Si no está marcado, no sale en el link. (Y si tiene precio en $0 conviene ponerle el precio primero.)', tags:'link carta no aparece producto delivery mostrar precio activar'},
  {q:'¿Qué es la pantalla de cocina?', a:'Es la pantalla donde la cocina ve las comandas en vivo y las va marcando como listas. Se entra con un usuario de rol "Pantalla" y su PIN (lo crea el encargado desde Menú → Mozos).', tags:'cocina pantalla kds comandas monitor display'},
  {q:'¿Cómo le pongo una aclaración a un producto? (ej: sin lechuga)', a:'Dentro de la mesa, en cada producto cargado tenés el botón "✏️ Aclaración". Tocalo, escribís lo que pidió el cliente (ej: sin lechuga, bien cocida, sin sal) y Guardás. La aclaración aparece en la comanda de la cocina y en el ticket. Si hay varias unidades iguales, la aclaración se aplica a 1 sola. Ojo: ponela ANTES de mandar la comanda a la cocina; si ya la mandaste, se corrige el ticket pero el cambio a la cocina avisale a mano.', tags:'aclaracion nota sin lechuga detalle pedido especial modificacion cocina observacion comentario'},
@@ -1552,6 +1553,10 @@ function abrirOpciones(){
     <input id="_cpin" inputmode="numeric" autocomplete="off" maxlength="12" value="${esc(appConfig.consumo_pin||'')}" placeholder="Vacío = sin clave" style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:16px;">
     <p style="margin:8px 0 0;color:var(--ink-soft);font-size:12.5px;">Si ponés una clave, el sistema la pide antes de cobrar un <b>Consumo personal</b>, así no lo hace cualquiera. Dejala vacía para no pedir clave.</p>
     <hr style="border:none;border-top:1px solid var(--line);margin:14px 0;">
+    <label style="display:block;font-weight:600;margin-bottom:6px;">📱 WhatsApp del delivery</label>
+    <input id="_tel" inputmode="tel" autocomplete="off" value="${esc((CLIENTE&&CLIENTE.telefono)||'')}" placeholder="Ej: 2954 46-8585" style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:16px;">
+    <p style="margin:8px 0 0;color:var(--ink-soft);font-size:12.5px;">Es el número al que le <b>llegan los pedidos del delivery</b> por WhatsApp. Poné tu número con característica (ej: 2954 46-8585); el sistema le agrega solo el código de país. Lo podés cambiar cuando quieras.</p>
+    <hr style="border:none;border-top:1px solid var(--line);margin:14px 0;">
     <label style="display:block;font-weight:600;margin-bottom:6px;">🖼️ Logo del local</label>
     <div id="_logoPrev" style="text-align:center;margin-bottom:8px;">${CLIENTE&&CLIENTE.logo?`<img src="${CLIENTE.logo}" style="max-width:150px;max-height:90px;border-radius:8px;">`:'<span style="color:var(--ink-soft);font-size:13px;">Sin logo cargado</span>'}</div>
     <input id="_logoFile" type="file" accept="image/*" style="width:100%;font-size:14px;color:var(--ink-soft);">
@@ -1679,6 +1684,12 @@ function abrirOpciones(){
       await sb.from('config').upsert({clave:'consumo_pin', valor: cpin});
       appConfig.consumo_pin=cpin;
       appConfig.auto_comanda=v;
+      const tel=(ov.querySelector('#_tel').value||'').trim();
+      if(CLIENTE && tel !== (CLIENTE.telefono||'')){
+        const {error:eTel}=await sb.from('clientes').update({telefono: tel||null}).eq('id', CLIENTE.id);
+        if(eTel) throw eTel;
+        CLIENTE.telefono = tel||'';
+      }
       if(nuevoLogo!==undefined && CLIENTE){
         const {error:eLogo}=await sb.from('clientes').update({logo: nuevoLogo||null}).eq('id', CLIENTE.id);
         if(eLogo) throw eLogo;
